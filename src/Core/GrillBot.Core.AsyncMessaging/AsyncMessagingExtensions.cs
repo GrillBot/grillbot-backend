@@ -139,10 +139,12 @@ public static class AsyncMessagingExtensions
         opts.OnException<TransientMessageException>()
             .RetryWithCooldown(options.RetryCooldowns);
 
+        // The notification hangs on MoveToErrorQueue, not on RetryWithCooldown: an And() there runs on
+        // every retry slot and never on the final failure, so it fires only once the retries are used up.
         opts.OnAnyException()
             .RetryWithCooldown(options.RetryCooldowns)
-            .And(WolverineErrorNotifier.NotifyAsync, "Discord Error Notification")
-            .Then.MoveToErrorQueue();
+            .Then.MoveToErrorQueue()
+            .And(WolverineErrorNotifier.NotifyAsync, "Discord Error Notification");
     }
 
     /// <summary>
