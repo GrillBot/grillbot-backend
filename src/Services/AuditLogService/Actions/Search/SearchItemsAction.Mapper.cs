@@ -373,6 +373,7 @@ public partial class SearchItemsAction
         result.Preview = await CreatePreviewAsync<ArchivationLog, ArchivationPreview>(result, entity => new ArchivationPreview
         {
             ProcessName = entity.ProcessName,
+            Failed = entity.Failed,
             TotalRecordsCount = entity.TotalRecordsCount
         });
 

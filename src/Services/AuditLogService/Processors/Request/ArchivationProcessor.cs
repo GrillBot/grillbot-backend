@@ -11,8 +11,8 @@ public class ArchivationProcessor(IServiceProvider serviceProvider) : RequestPro
     {
         var archivation = request.Archivation;
 
-        // An archivation run that archived nothing is not worth a record.
-        if (archivation is null || archivation.TotalRecordsCount <= 0 || string.IsNullOrEmpty(archivation.ProcessName))
+        // A successful run that archived nothing is not worth a record; a failed one always is.
+        if (archivation is null || string.IsNullOrEmpty(archivation.ProcessName) || (!archivation.Failed && archivation.TotalRecordsCount <= 0))
         {
             entity.CanCreate = false;
             return Task.CompletedTask;
@@ -21,7 +21,8 @@ public class ArchivationProcessor(IServiceProvider serviceProvider) : RequestPro
         entity.Archivation = new ArchivationLog
         {
             ProcessName = archivation.ProcessName.Cut(32, true)!,
-            TotalRecordsCount = archivation.TotalRecordsCount,
+            Failed = archivation.Failed,
+            TotalRecordsCount = Math.Max(archivation.TotalRecordsCount, 0),
             JsonSize = Math.Max(archivation.JsonSize, 0),
             ArchiveSize = Math.Max(archivation.ArchiveSize, 0),
             Details = archivation.Details,

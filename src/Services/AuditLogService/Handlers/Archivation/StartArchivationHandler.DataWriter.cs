@@ -587,6 +587,7 @@ public partial class StartArchivationHandler
         var json = new JsonObject
         {
             ["ProcessName"] = item.Archivation.ProcessName,
+            ["Failed"] = item.Archivation.Failed,
             ["TotalRecordsCount"] = item.Archivation.TotalRecordsCount,
             ["JsonSize"] = item.Archivation.JsonSize,
             ["ArchiveSize"] = item.Archivation.ArchiveSize

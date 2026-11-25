@@ -1,12 +1,16 @@
 namespace GrillBot.Contracts.AuditLog.Events.Create;
 
 /// <summary>
-/// Report of one finished archivation run. Requests with <see cref="TotalRecordsCount"/> == 0 are not stored.
+/// Report of one finished or failed archivation run. Requests with <see cref="TotalRecordsCount"/> == 0 are stored
+/// only when <see cref="Failed"/> is set.
 /// </summary>
 public class ArchivationRequest
 {
     /// <summary>Name of the archivation process, one of <see cref="ArchivationProcessNames"/>.</summary>
     public string ProcessName { get; set; } = null!;
+
+    /// <summary>The run failed after all retries; <see cref="Details"/> carries the error.</summary>
+    public bool Failed { get; set; }
 
     public int TotalRecordsCount { get; set; }
 

@@ -10,7 +10,8 @@ namespace GrillBot.Core.AsyncMessaging.Errors;
 
 /// <summary>
 /// Reports a message that exhausted its retries: a Discord embed for the humans and an
-/// audit log entry for the record.
+/// audit log entry for the record. A message of an archivation run also gets a failed
+/// Archivation record (<see cref="ArchivationFailureReport"/>).
 ///
 /// This used to be a round trip - the failing service republished a RabbitErrorMessage
 /// and the bot's handler turned it into a notification. Wolverine's error policies let
@@ -46,6 +47,9 @@ public static class WolverineErrorNotifier
                 SourceAppName = serviceName
             }
         }));
+
+        if (ArchivationFailureReport.TryCreate(envelope?.Message, exception) is { } archivationFailure)
+            await bus.PublishAsync(archivationFailure);
     }
 
     private static IEnumerable<ErrorNotificationField> BuildFields(string serviceName, string messageType, string destination, Exception exception)

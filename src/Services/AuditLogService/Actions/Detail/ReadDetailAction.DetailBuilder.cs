@@ -325,6 +325,7 @@ public partial class ReadDetailAction
         return await CreateDetailAsync<ArchivationLog, ArchivationDetail>(header, entity => new ArchivationDetail
         {
             ProcessName = entity.ProcessName,
+            Failed = entity.Failed,
             TotalRecordsCount = entity.TotalRecordsCount,
             JsonSize = entity.JsonSize,
             ArchiveSize = entity.ArchiveSize,

@@ -3,12 +3,15 @@ using GrillBot.Contracts.AuditLog.Enums;
 
 namespace AuditLogService.Core.Entity;
 
-/// <summary>Report of one finished archivation run (<see cref="LogType.Archivation"/>).</summary>
+/// <summary>Report of one finished or failed archivation run (<see cref="LogType.Archivation"/>).</summary>
 public class ArchivationLog : ChildEntityBase
 {
     /// <summary>One of <c>ArchivationProcessNames</c>: AuditLog, Unverify.</summary>
     [StringLength(32)]
     public string ProcessName { get; set; } = null!;
+
+    /// <summary>The run failed after all retries; <see cref="Details"/> carries the error.</summary>
+    public bool Failed { get; set; }
 
     public int TotalRecordsCount { get; set; }
 

@@ -135,6 +135,9 @@ namespace AuditLogService.Core.Migrations
                     b.Property<string>("Details")
                         .HasColumnType("text");
 
+                    b.Property<bool>("Failed")
+                        .HasColumnType("boolean");
+
                     b.Property<long>("JsonSize")
                         .HasColumnType("bigint");
 
