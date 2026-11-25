@@ -410,7 +410,10 @@ rebuilds every .NET service — so only the affected images are built, pushed, d
 
 To add a new service: create the project under `src/Services/`, add it to
 `GrillBot.Backend.slnx`, and add an entry to `docker/deployables.json`. The
-workflow needs no changes.
+workflow needs no changes. On the server side, its Swarm service in
+`production-server-configs` needs the Traefik labels and the `prometheus.scrape=true` /
+`prometheus.port=<port>` labels. Grafana Alloy discovers it from those labels, so the
+Alloy config needs no edit.
 
 ## Licence
 
