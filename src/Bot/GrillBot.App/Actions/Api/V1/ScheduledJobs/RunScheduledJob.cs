@@ -19,9 +19,9 @@ public class RunScheduledJob : ApiAction
         var scheduler = await SchedulerFactory.GetScheduler();
 
         var jobData = new JobDataMap();
-        jobData.Put("User", ApiContext.LoggedUser!);
+        jobData["User"] = ApiContext.LoggedUser!;
 
-        await scheduler.TriggerJob(JobKey.Create(name), jobData);
+        await scheduler.TriggerJob(new JobKey(name), jobData);
         return ApiResult.Ok();
     }
 }

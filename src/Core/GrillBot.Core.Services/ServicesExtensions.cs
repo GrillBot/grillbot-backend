@@ -6,8 +6,8 @@ using GrillBot.Core.Services.Common.Formatters;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
 using Polly;
-using Polly.Extensions.Http;
 using Refit;
 using System.Net;
 using System.Reflection;
@@ -63,7 +63,10 @@ public static class ServicesExtensions
                     { "ServiceName", serviceName }
                 },
                 ContentSerializer = new SystemTextJsonContentSerializer(GetJsonSerializerOptions()),
-                UrlParameterFormatter = new GrillBotUrlParameterFormatter()
+                UrlParameterFormatter = new GrillBotUrlParameterFormatter(),
+                // Refit 11+ wraps transport failures (DNS, refused connection) in ApiRequestException.
+                // Callers catch HttpRequestException / TaskCanceledException, so surface the raw exception.
+                TransportExceptionFactory = (_, exception, _) => exception
             })
             .ConfigureHttpClient(client =>
             {
@@ -71,7 +74,13 @@ public static class ServicesExtensions
                 client.Timeout = Timeout.InfiniteTimeSpan;
             })
             .AddHttpMessageHandler<Common.Handlers.HttpClientHandler>()
-            .AddPolicyHandler(HttpPolicyExtensions.HandleTransientHttpError().WaitAndRetryAsync(2, _ => TimeSpan.FromSeconds(5)));
+            .AddResilienceHandler("retry", builder => builder.AddRetry(new HttpRetryStrategyOptions
+            {
+                MaxRetryAttempts = 2,
+                Delay = TimeSpan.FromSeconds(5),
+                BackoffType = DelayBackoffType.Constant,
+                UseJitter = false
+            }));
     }
 
     public static void AddExternalServices(this IServiceCollection services, IConfiguration configuration)

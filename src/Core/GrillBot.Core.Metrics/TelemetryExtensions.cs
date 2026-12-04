@@ -45,7 +45,6 @@ public static class TelemetryExtensions
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddSource("*")
-                .AddQuartzInstrumentation()
                 .AddOtlpExporter()
             )
             .WithMetrics(b => b

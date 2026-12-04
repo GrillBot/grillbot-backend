@@ -2,6 +2,7 @@
 using PointsService;
 using PointsService.Enums;
 using NSubstitute;
+using Refit;
 using System.Reflection;
 
 namespace GrillBot.Core.Services.Tests.Common.Formatters;
@@ -10,13 +11,13 @@ namespace GrillBot.Core.Services.Tests.Common.Formatters;
 public class GrillBotUrlParameterFormatterTests
 {
     private GrillBotUrlParameterFormatter _formatter = null!;
-    private ICustomAttributeProvider _attributeProvider = null!;
+    private IParameterAttributeProvider _attributeProvider = null!;
 
     [TestInitialize]
     public void TestInitialize()
     {
         _formatter = new();
-        _attributeProvider = Substitute.For<ICustomAttributeProvider>();
+        _attributeProvider = Substitute.For<IParameterAttributeProvider>();
     }
 
     [TestMethod]

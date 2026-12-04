@@ -7,7 +7,6 @@
         </PackageReference>
         <PackageReference Include="OpenIddict.AspNetCore" />
         <PackageReference Include="OpenIddict.EntityFrameworkCore" />
-        <PackageReference Include="System.Security.Cryptography.Pkcs" />
     </ItemGroup>
 
     <ItemGroup>

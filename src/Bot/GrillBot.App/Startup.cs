@@ -282,8 +282,8 @@ public class Startup
             .WithTracing(b => b
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
-                .AddQuartzInstrumentation()
                 .AddEntityFrameworkCoreInstrumentation()
+                // Includes Quartz 4, which traces through its own "Quartz" ActivitySource.
                 .AddSource("*")
                 .AddOtlpExporter()
             )
@@ -294,6 +294,8 @@ public class Startup
                 .AddProcessInstrumentation()
                 .AddPrometheusExporter()
                 .AddMeter(TelemetryExtensions.METER_NAME)
+                // Quartz 4 job metrics (OpenTelemetry.Instrumentation.Quartz only supports Quartz 3).
+                .AddMeter("Quartz")
                 // Wolverine's meter is named "Wolverine:<ServiceName>", so the wildcard is
                 // required - a bare "Wolverine" matches nothing and the metrics never export.
                 .AddMeter("Wolverine*")

@@ -10,7 +10,7 @@ public static class MagickImageExtensions
     public static void RoundImage(this IMagickImage<byte> image)
     {
         image.Format = MagickFormat.Png;
-        image.Alpha(AlphaOption.On);
+        image.Alpha(AlphaAction.On);
 
         using var copy = image.Clone();
 

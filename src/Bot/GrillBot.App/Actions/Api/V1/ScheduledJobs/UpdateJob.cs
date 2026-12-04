@@ -4,7 +4,6 @@ using GrillBot.Common.Models;
 using GrillBot.Core.Exceptions;
 using GrillBot.Core.Infrastructure.Actions;
 using Quartz;
-using Quartz.Impl.Matchers;
 
 namespace GrillBot.App.Actions.Api.V1.ScheduledJobs;
 

@@ -5,15 +5,15 @@ namespace GrillBot.Core.Services.Common.Formatters;
 
 internal class GrillBotUrlParameterFormatter : DefaultUrlParameterFormatter
 {
-    public override string? Format(object? parameterValue, ICustomAttributeProvider attributeProvider, Type type)
+    public override string? Format(object? value, IParameterAttributeProvider attributeProvider, Type type)
     {
-        if (parameterValue is null)
+        if (value is null)
             return null;
 
-        var parameterType = parameterValue.GetType();
+        var parameterType = value.GetType();
         if (parameterType.IsEnum && parameterType.GetCustomAttribute<FlagsAttribute>() is not null)
-            return ((int)parameterValue).ToString();
+            return ((int)value).ToString();
 
-        return base.Format(parameterValue, attributeProvider, type);
+        return base.Format(value, attributeProvider, type);
     }
 }

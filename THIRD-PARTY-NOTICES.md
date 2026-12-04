@@ -12,6 +12,7 @@ Apache-2.0, BSD-3-Clause, PostgreSQL licence). The authoritative list of
 | Component | Licence | Used by |
 |---|---|---|
 | [Magick.NET](https://github.com/dlemstra/Magick.NET) (ImageMagick) | Apache-2.0 | `ImageProcessingService` |
+| [Apache Arrow](https://github.com/apache/arrow) (`Apache.Arrow`, a transitive dependency of `Azure.Storage.Blobs`) | Apache-2.0 | `bot` |
 
 ## AutoMapper: deprecated and planned for removal
 

@@ -13,10 +13,6 @@
 	<ItemGroup>
 		<PackageReference Include="Azure.Identity" />
 		<PackageReference Include="Discord.Net" />
-		<PackageReference Include="Humanizer.Core.cs" />
-		<PackageReference Include="Microsoft.Extensions.Http" />
-		<PackageReference Include="NSwag.Annotations" />
-		<PackageReference Include="Serilog.AspNetCore" />
 		<PackageReference Include="Unicode.net" />
 		<PackageReference Include="Azure.Storage.Blobs" />
 	</ItemGroup>

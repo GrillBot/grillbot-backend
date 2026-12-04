@@ -15,8 +15,8 @@
     -->
 
     <ItemGroup>
-        <PackageReference Include="JasperFx.RuntimeCompiler" />
         <PackageReference Include="WolverineFx.RabbitMQ" />
+        <PackageReference Include="WolverineFx.RuntimeCompilation" />
     </ItemGroup>
 
     <ItemGroup>

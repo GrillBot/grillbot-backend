@@ -27,11 +27,12 @@ public abstract class Job(IServiceProvider serviceProvider) : IJob
 
     protected abstract Task RunAsync(IJobExecutionContext context);
 
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
         if (!await CanRunAsync()) return;
 
-        var user = context.MergedJobDataMap.Get("User") as IUser;
+        // Only manual runs (RunScheduledJob) carry a user; Quartz 4 throws on a missing key, so look it up safely.
+        var user = context.MergedJobDataMap.TryGetValue("User", out var userValue) ? userValue as IUser : null;
         await LoggingManager.InfoAsync(JobName, $"Triggered processing at {DateTime.Now}");
 
         if (RequireAuthentication)

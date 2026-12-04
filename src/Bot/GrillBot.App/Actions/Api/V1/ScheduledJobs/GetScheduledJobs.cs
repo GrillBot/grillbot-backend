@@ -6,7 +6,6 @@ using GrillBot.Contracts.AuditLog.Responses.Info;
 using GrillBot.Core.Services.Common.Executor;
 using GrillBot.Data.Models.API.Jobs;
 using Quartz;
-using Quartz.Impl.Matchers;
 
 namespace GrillBot.App.Actions.Api.V1.ScheduledJobs;
 
@@ -30,7 +29,7 @@ public class GetScheduledJobs : ApiAction
         var scheduler = await SchedulerFactory.GetScheduler();
         var result = new List<ScheduledJob>();
         var jobKeys = await scheduler.GetJobKeys(GroupMatcher<JobKey>.AnyGroup());
-        var runningJobs = await scheduler.GetCurrentlyExecutingJobs();
+        var runningJobs = await scheduler.QueryFireInstances(new FireInstanceQuery());
         var disabledJobs = await GetDisabledJobsAsync();
 
         foreach (var jobKey in jobKeys.OrderBy(o => o.Name))
@@ -42,7 +41,7 @@ public class GetScheduledJobs : ApiAction
         return ApiResult.Ok(result);
     }
 
-    private static async Task<ScheduledJob> GetJobAsync(JobKey key, JobInfo jobInfo, IEnumerable<IJobExecutionContext> runningJobs, IScheduler scheduler, ICollection<string> disabledJobs)
+    private static async Task<ScheduledJob> GetJobAsync(JobKey key, JobInfo jobInfo, PagedResult<FireInstance> runningJobs, IScheduler scheduler, ICollection<string> disabledJobs)
     {
         var trigger = await scheduler.GetTrigger(new TriggerKey($"{key.Name}-Trigger"));
 
@@ -50,8 +49,8 @@ public class GetScheduledJobs : ApiAction
         {
             Name = key.Name,
             StartCount = jobInfo.StartCount,
-            Running = runningJobs.Any(o => o.JobDetail.Key.Name == key.Name),
-            NextRun = trigger!.GetNextFireTimeUtc()!.Value.LocalDateTime,
+            Running = runningJobs.Items.Any(o => o.JobKey?.Name == key.Name),
+            NextRun = trigger!.NextFireTimeUtc!.Value.LocalDateTime,
             IsActive = !disabledJobs.Contains(key.Name),
             LastRunDuration = jobInfo.LastRunDuration,
             LastRun = jobInfo.LastStartAt,

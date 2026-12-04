@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <PackageReference Include="AutoMapper" />
+    <PackageReference Include="NSwag.Annotations" />
   </ItemGroup>
 
   <ItemGroup>

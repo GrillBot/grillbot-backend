@@ -4,7 +4,6 @@ using GrillBot.Core.AsyncMessaging.Options;
 using GrillBot.Core.AsyncMessaging.Topology;
 using GrillBot.Core.Configuration;
 using JasperFx.CodeGeneration.Model;
-using JasperFx.RuntimeCompiler;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -116,7 +115,7 @@ public static class AsyncMessagingExtensions
         opts.Durability.Mode = environment.IsDevelopment() ? DurabilityMode.Solo : DurabilityMode.Balanced;
         opts.DefaultExecutionTimeout = options.DefaultExecutionTimeout;
 
-        opts.Services.AddRuntimeCompilation();
+        opts.UseRuntimeCompilation();
         opts.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
 
         MessageTopology.ApplyPublishing(opts);

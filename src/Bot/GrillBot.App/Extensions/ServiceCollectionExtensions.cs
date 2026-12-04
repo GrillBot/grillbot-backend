@@ -4,7 +4,7 @@ namespace GrillBot.App.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static void AddTriggeredJob<T>(this IServiceCollectionQuartzConfigurator quartz, IConfiguration configuration, string configurationKey, bool useCron = false) where T : IJob
+    public static void AddTriggeredJob<T>(this IQuartzBuilder quartz, IConfiguration configuration, string configurationKey, bool useCron = false) where T : IJob
     {
         var jobName = typeof(T).Name;
 
@@ -22,7 +22,7 @@ public static class ServiceCollectionExtensions
             });
     }
 
-    public static void AddCronJob<T>(this IServiceCollectionQuartzConfigurator quartz, string cronExpression) where T : IJob
+    public static void AddCronJob<T>(this IQuartzBuilder quartz, string cronExpression) where T : IJob
     {
         var jobName = typeof(T).Name;
 
