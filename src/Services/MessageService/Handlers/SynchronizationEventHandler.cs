@@ -14,7 +14,6 @@ public class SynchronizationEventHandler(IServiceProvider serviceProvider) : Eve
             await SynchronizeChannelAsync(channel);
 
         await ContextHelper.SaveChangesAsync(cancellationToken);
-        return;
     }
 
     private async Task SynchronizeChannelAsync(ChannelSynchronizationItem channel)

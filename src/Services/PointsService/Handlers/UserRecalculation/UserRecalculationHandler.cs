@@ -18,8 +18,6 @@ public partial class UserRecalculationHandler(
         await ProcessActionAsync(ComputeLeaderboardAsync, user, nameof(ComputeLeaderboardAsync));
         await ProcessActionAsync(ComputePositionAsync, user, nameof(ComputePositionAsync));
         await ProcessActionAsync(ComputeTelemetryAsync, user, nameof(ComputeTelemetryAsync));
-
-        return;
     }
 
     private async Task ProcessActionAsync(Func<User, Task> action, User user, string actionName)

@@ -36,7 +36,6 @@ public partial class EmoteSuggestionRequestHandler(
         };
 
         await Publisher.PublishAllAsync(messages);
-        return;
     }
 
     private async Task<Core.Entity.Guild?> ValidateInputAndGetGuildAsync(EmoteSuggestionRequestPayload message)

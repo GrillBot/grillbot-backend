@@ -38,7 +38,7 @@ public static class UserExtensions
     {
         var roles = user.GetRoles();
         if (requireColor)
-            roles = roles.Where(o => o.Color != Color.Default);
+            roles = roles.Where(o => o.Colors.PrimaryColor != Color.Default);
 
         return roles.MaxBy(o => o.Position);
     }

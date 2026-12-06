@@ -37,7 +37,6 @@ public class CreateItemsEventHandler(
 
         if (_processingInfoBatch.Items.Count > 0)
             await Publisher.PublishAsync(_processingInfoBatch);
-        return;
     }
 
     private async Task<LogItem> CreateLogItemAsync(LogRequest request)

@@ -19,23 +19,23 @@ public class CacheCleanerJob(
     IMessageBus _rabbitPublisher
 ) : CleanerJobBase(serviceProvider)
 {
-    protected override async Task RunAsync(IJobExecutionContext context)
+    protected override async Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         var reportFields = new List<string>();
-        await ClearExpiredCooldownsAsync(reportFields);
-        await InitializeInvitesIfPossibleAsync(reportFields);
+        await ClearExpiredCooldownsAsync(reportFields, cancellationToken);
+        await InitializeInvitesIfPossibleAsync(reportFields, cancellationToken);
 
         context.Result = FormatReportFromFields(reportFields);
     }
 
-    private async Task ClearExpiredCooldownsAsync(List<string> report)
+    private async Task ClearExpiredCooldownsAsync(List<string> report, CancellationToken cancellationToken)
     {
         var cleared = 0;
         var users = 0;
 
         foreach (var type in Enum.GetValues<CooldownType>())
         {
-            await foreach (var user in DiscordClient.GetAllUsersAsync())
+            await foreach (var user in DiscordClient.GetAllUsersAsync().WithCancellation(cancellationToken))
             {
                 if (await _cooldownManager.RemoveCooldownIfExpired(user.Id.ToString(), type))
                     cleared++;
@@ -47,14 +47,14 @@ public class CacheCleanerJob(
             report.Add($"ExpiredCooldowns: (Cleared: {cleared}, Users: {users})");
     }
 
-    private async Task InitializeInvitesIfPossibleAsync(List<string> report)
+    private async Task InitializeInvitesIfPossibleAsync(List<string> report, CancellationToken cancellationToken)
     {
-        var guilds = await DiscordClient.GetGuildsAsync();
+        var guilds = await DiscordClient.GetGuildsAsync(options: new() { CancelToken = cancellationToken });
         var payloads = new List<SynchronizeGuildInvitesPayload>();
 
         foreach (var guild in guilds)
         {
-            var invites = await guild.GetInvitesAsync();
+            var invites = await guild.GetInvitesAsync(new() { CancelToken = cancellationToken });
             if (invites.Count == 0)
                 continue;
 

@@ -324,7 +324,7 @@ public partial class SearchItemsAction
         result.Preview = await CreatePreviewAsync<ApiRequest, ApiPreview>(result, entity => new ApiPreview
         {
             Action = $"{entity.ControllerName.Replace("Controller", "")}.{entity.ActionName}",
-            Duration = (int)entity.Duration,
+            Duration = entity.Duration,
             Path = $"{entity.Method} {entity.TemplatePath} (API {entity.ApiGroupName})",
             Result = entity.Result
         });

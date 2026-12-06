@@ -21,7 +21,6 @@ public class GuildUserLeftHandler(
 
             DbContext.Remove(activeUnverify);
             await ContextHelper.SaveChangesAsync(cancellationToken);
-            return;
         }
         finally
         {

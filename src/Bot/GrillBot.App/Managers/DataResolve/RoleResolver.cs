@@ -27,7 +27,7 @@ public class RoleResolver : BaseDataResolver<IRole, object, Data.Models.API.Role
         {
             Name = discordEntity.Name,
             Id = discordEntity.Id.ToString(),
-            Color = discordEntity.Color.ToString()
+            Color = discordEntity.Colors.PrimaryColor.ToString()
         };
     }
 

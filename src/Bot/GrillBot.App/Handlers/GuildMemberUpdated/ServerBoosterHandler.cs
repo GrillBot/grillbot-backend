@@ -28,7 +28,7 @@ public class ServerBoosterHandler(
         if (!IsBoostReallyChanged(boostBefore, boostAfter)) return;
 
         var embed = new EmbedBuilder()
-            .WithColor(boostRole.Color)
+            .WithColor(boostRole.Colors.PrimaryColor)
             .WithCurrentTimestamp()
             .AddField("Uživatel", $"`{after.GetFullName()}`")
             .WithThumbnailUrl(after.GetUserAvatarUrl());

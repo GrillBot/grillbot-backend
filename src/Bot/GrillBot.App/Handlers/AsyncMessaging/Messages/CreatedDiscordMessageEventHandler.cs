@@ -22,8 +22,6 @@ public class CreatedDiscordMessageEventHandler(IMessageBus _rabbitPublisher)
                 await ProcessEmoteServiceMessageAsync(message);
                 break;
         }
-
-        return;
     }
 
     private ValueTask ProcessRemindServiceMessageAsync(CreatedDiscordMessagePayload payload)

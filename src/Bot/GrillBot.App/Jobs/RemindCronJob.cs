@@ -11,9 +11,9 @@ public class RemindCronJob(
     IRemindServiceClient _remindClient
 ) : Job(serviceProvider)
 {
-    protected override async Task RunAsync(IJobExecutionContext context)
+    protected override async Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken)
     {
-        var result = await _remindClient.ProcessPendingRemindersAsync();
+        var result = await _remindClient.ProcessPendingRemindersAsync(cancellationToken);
         if (result.RemindersCount > 0)
         {
             var resultBuilder = new StringBuilder($"Processed reminders ({result.RemindersCount}):").AppendLine()

@@ -14,16 +14,16 @@ public class UnverifyCronJob(
     IServiceClientExecutor<IUnverifyServiceClient> _unverifyClient
 ) : Job(serviceProvider)
 {
-    protected override async Task RunAsync(IJobExecutionContext context)
+    protected override async Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         var processed = new List<string>();
-        await ProcessPendingUnverifies(processed, context.CancellationToken);
+        await ProcessPendingUnverifies(processed, cancellationToken);
 
         if (processed.Count > 0)
             context.Result = string.Join("\n", processed);
     }
 
-    private async Task ProcessPendingUnverifies(List<string> log, CancellationToken cancellationToken = default)
+    private async Task ProcessPendingUnverifies(List<string> log, CancellationToken cancellationToken)
     {
         var pending = await _unverifyClient.ExecuteRequestAsync(
             async (client, ctx) => await client.GetUnverifiesToRemoveAsync(ctx.CancellationToken),
@@ -36,7 +36,7 @@ public class UnverifyCronJob(
         foreach (var unverify in pending)
         {
             var result = await _unverifyClient.ExecuteRequestAsync(
-                async (client, ctx) => await client.RemoveUnverifyAsync(unverify.GuildId, unverify.UserId, false, ctx.AuthorizationToken, cancellationToken),
+                async (client, ctx) => await client.RemoveUnverifyAsync(unverify.GuildId, unverify.UserId, false, ctx.AuthorizationToken, ctx.CancellationToken),
                 cancellationToken
             );
 

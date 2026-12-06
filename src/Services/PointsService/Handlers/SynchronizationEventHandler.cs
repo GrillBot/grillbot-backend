@@ -20,7 +20,6 @@ public class SynchronizationEventHandler(
             await SynchronizeChannelAsync(message.GuildId, channelInfo);
 
         await ContextHelper.SaveChangesAsync(cancellationToken);
-        return;
     }
 
     private async Task SynchronizeUserAsync(string guildId, UserSyncItem user)

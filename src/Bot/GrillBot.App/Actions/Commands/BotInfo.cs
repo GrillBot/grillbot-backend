@@ -18,13 +18,13 @@ public class BotInfo : CommandAction
     {
         var process = Diag.Process.GetCurrentProcess();
         var botUser = await GetCurrentUserAsync();
-        var color = botUser.GetHighestRole(true)?.Color ?? Color.Default;
+        var color = botUser.GetHighestRole(true)?.Colors.PrimaryColor ?? Color.Default;
 
         return new EmbedBuilder()
             .WithTitle(botUser.GetFullName())
             .WithThumbnailUrl(botUser.GetUserAvatarUrl())
             .AddField(GetText("CreatedAt"), botUser.CreatedAt.LocalDateTime.Humanize(culture: Culture))
-            .AddField(GetText("Uptime"), (DateTime.Now - process.StartTime).Humanize(culture: Culture, maxUnit: TimeUnit.Day))
+            .AddField(GetText("Uptime"), (DateTime.UtcNow - process.StartTime.ToUniversalTime()).Humanize(culture: Culture, maxUnit: TimeUnit.Day))
             .AddField(GetText("Repository"), "https://github.com/grillbot")
             .AddField(GetText("Documentation"), "https://docs.grillbot.eu/")
             .AddField(GetText("Swagger"), "https://grillbot.eu/swagger")

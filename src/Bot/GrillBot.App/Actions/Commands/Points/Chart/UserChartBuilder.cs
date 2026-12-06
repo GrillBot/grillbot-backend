@@ -60,10 +60,10 @@ public class UserChartBuilder : ChartBuilderBase<Dictionary<ulong, List<PointsCh
     private Color CreateColor(IGuildUser user, ICollection<uint> usedColors)
     {
         var rolesWithColor = user.GetRoles()
-            .Where(o => o.Color != Color.Default && !usedColors.Contains(o.Color.RawValue)) // Find non used roles.
+            .Where(o => o.Colors.PrimaryColor != Color.Default && !usedColors.Contains(o.Colors.PrimaryColor.RawValue)) // Find non used roles.
             .ToList();
 
-        var color = rolesWithColor.MaxBy(x => x.Position)?.Color;
+        var color = rolesWithColor.MaxBy(x => x.Position)?.Colors.PrimaryColor;
         if (color == null)
         {
             // User not usable role. Create random color.

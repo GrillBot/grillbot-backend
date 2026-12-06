@@ -1,5 +1,6 @@
 ﻿using Discord;
 using GrillBot.Core.Extensions;
+using System.Runtime.CompilerServices;
 
 namespace GrillBot.Common.Extensions.Discord;
 
@@ -61,14 +62,14 @@ public static class DiscordClientExtensions
         }
     }
 
-    public static async IAsyncEnumerable<IUser> GetAllUsersAsync(this IDiscordClient client)
+    public static async IAsyncEnumerable<IUser> GetAllUsersAsync(this IDiscordClient client, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var guilds = await client.GetGuildsAsync();
+        var guilds = await client.GetGuildsAsync(options: new() { CancelToken = cancellationToken });
         var processed = new HashSet<ulong>();
 
         foreach (var guild in guilds)
         {
-            var users = await guild.GetUsersAsync();
+            var users = await guild.GetUsersAsync(options: new() { CancelToken = cancellationToken });
             foreach (var user in users.Where(o => !processed.Contains(o.Id)))
             {
                 processed.Add(user.Id);

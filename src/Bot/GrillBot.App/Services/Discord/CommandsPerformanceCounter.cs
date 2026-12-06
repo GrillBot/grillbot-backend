@@ -1,8 +1,10 @@
-﻿namespace GrillBot.App.Services.Discord;
+﻿using System.Diagnostics;
+
+namespace GrillBot.App.Services.Discord;
 
 public static class CommandsPerformanceCounter
 {
-    private static readonly Dictionary<string, DateTime> _runningTasks = [];
+    private static readonly Dictionary<string, long> _runningTasks = [];
     private static readonly object _runningTasksLock = new();
     private static long _counter = 0;
 
@@ -19,7 +21,7 @@ public static class CommandsPerformanceCounter
             if (_runningTasks.ContainsKey(contextKey))
                 return;
 
-            _runningTasks.Add(contextKey, DateTime.Now);
+            _runningTasks.Add(contextKey, Stopwatch.GetTimestamp());
             _counter++;
         }
     }
@@ -29,21 +31,19 @@ public static class CommandsPerformanceCounter
 
     private static int RunningTaskFinished(string contextKey)
     {
-        var startAt = RunningTaskCompleted(contextKey);
-
-        var duration = (DateTime.Now - startAt).TotalMilliseconds;
-        if (duration < 0.0) duration = 0.0;
+        var startTimestamp = RunningTaskCompleted(contextKey);
+        var duration = Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds;
 
         return Convert.ToInt32(Math.Round(duration));
     }
 
-    private static DateTime RunningTaskCompleted(string contextKey)
+    private static long RunningTaskCompleted(string contextKey)
     {
         lock (_runningTasksLock)
         {
-            _runningTasks.Remove(contextKey, out var startAt);
+            _runningTasks.Remove(contextKey, out var startTimestamp);
 
-            return startAt;
+            return startTimestamp;
         }
     }
 

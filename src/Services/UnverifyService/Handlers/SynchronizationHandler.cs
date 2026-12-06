@@ -16,8 +16,6 @@ public class SynchronizationHandler(IServiceProvider serviceProvider)
 
         await DbContext.SaveChangesAsync(cancellationToken);
         await Publisher.PublishAsync(new RecalculateMetricsMessage());
-
-        return;
     }
 
     private async Task SynchronizeUserAsync(UserSyncItem syncItem, CancellationToken cancellationToken = default)

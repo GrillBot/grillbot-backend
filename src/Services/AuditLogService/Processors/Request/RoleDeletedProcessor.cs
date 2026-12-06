@@ -20,7 +20,7 @@ public class RoleDeletedProcessor(IServiceProvider serviceProvider) : RequestPro
         var logData = (RoleDeleteAuditLogData)auditLog.Data;
         var roleInfo = new RoleInfo
         {
-            Color = logData.Properties.Color.ToString(),
+            Color = logData.Properties.Colors?.PrimaryColor.ToString() ?? "",
             IconId = logData.Properties.IconId,
             Id = Guid.NewGuid(),
             IsHoisted = logData.Properties.Hoist ?? false,

@@ -15,7 +15,7 @@ namespace GrillBot.App.Jobs;
 [DisallowConcurrentExecution]
 public class ArchivationJob(IServiceProvider serviceProvider) : Job(serviceProvider)
 {
-    protected override async Task RunAsync(IJobExecutionContext context)
+    protected override async Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         var messageBus = ResolveService<IMessageBus>();
 

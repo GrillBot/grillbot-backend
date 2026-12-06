@@ -47,8 +47,6 @@ public class UserJoinedEventHandler(
             await ProcessInviteAsync(user, usedInvite, cancellationToken);
             await SyncCacheAsync(guild, cancellationToken);
         }
-
-        return;
     }
 
     private async Task<InviteMetadata?> FindUserInviteAsync(IGuildUser user, List<IInviteMetadata> metadata, CancellationToken cancellationToken = default)

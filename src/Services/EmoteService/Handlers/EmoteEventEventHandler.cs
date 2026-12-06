@@ -40,7 +40,6 @@ public class EmoteEventEventHandler(IServiceProvider serviceProvider) : EventHan
         }
 
         await ContextHelper.SaveChangesAsync(cancellationToken);
-        return;
     }
 
     private void ValidationFailed(string message)

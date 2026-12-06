@@ -18,7 +18,6 @@ public class DeleteTransactionsEventHandler(
         DbContext.RemoveRange(transactions);
         await ContextHelper.SaveChangesAsync(cancellationToken);
         await EnqueueUserForRecalculationAsync(transactions);
-        return;
     }
 
     private async Task<List<Transaction>> ReadTransactionsAsync(DeleteTransactionsPayload payload)

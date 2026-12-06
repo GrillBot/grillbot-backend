@@ -23,7 +23,7 @@ public class RolesReader : CommandAction
         Users = await Context.Guild.GetUsersAsync();
 
         var fields = GetRoleListFields(sortBy);
-        var color = Context.Guild.GetHighestRole(true)?.Color ?? Color.Default;
+        var color = Context.Guild.GetHighestRole(true)?.Colors.PrimaryColor ?? Color.Default;
         var guildSummary = GetGuildRolesSummary();
         var title = Texts["Roles/ListTitle", Locale];
 
@@ -90,7 +90,7 @@ public class RolesReader : CommandAction
 
         var fields = await GetDetailFieldsAsync(role);
         var title = string.Format(Texts["Roles/DetailTitle", Locale], role.Name);
-        return CreateEmbed(fields, role.Color, title);
+        return CreateEmbed(fields, role.Colors.PrimaryColor, title);
     }
 
     private async Task<List<EmbedFieldBuilder>> GetDetailFieldsAsync(IRole role)

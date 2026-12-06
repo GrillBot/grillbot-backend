@@ -17,7 +17,6 @@ public class SynchronizationEventHandler(
             await SynchonizeUserAsync(user);
 
         await ContextHelper.SaveChangesAsync(cancellationToken);
-        return;
     }
 
     private async Task SynchonizeUserAsync(UserSynchronizationItem user)

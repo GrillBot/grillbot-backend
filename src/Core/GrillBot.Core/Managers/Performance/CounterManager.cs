@@ -1,4 +1,6 @@
 ﻿
+using System.Diagnostics;
+
 namespace GrillBot.Core.Managers.Performance;
 
 public class CounterManager : ICounterManager
@@ -27,8 +29,7 @@ public class CounterManager : ICounterManager
             if (!Stats.ContainsKey(item.Section))
                 Stats.Add(item.Section, new CounterStats { Section = item.Section });
 
-            var now = DateTime.Now;
-            Stats[item.Section].Increment((now - item.StartAt).TotalMilliseconds);
+            Stats[item.Section].Increment(Stopwatch.GetElapsedTime(item.StartTimestamp).TotalMilliseconds);
         }
     }
 

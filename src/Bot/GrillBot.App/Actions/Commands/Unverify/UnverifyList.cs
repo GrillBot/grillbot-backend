@@ -93,9 +93,9 @@ public class UnverifyList(
     {
         var color = unverify.KeepedRoles.Concat(unverify.RemovedRoles)
             .Select(roleId => user.Guild.GetRole(roleId.ToUlong()))
-            .Where(o => o is not null && o.Color != Color.Default)
+            .Where(o => o is not null && o.Colors.PrimaryColor != Color.Default)
             .OrderByDescending(o => o.Position)
-            .Select(o => o.Color)
+            .Select(o => o.Colors.PrimaryColor)
             .FirstOrDefault();
 
         var embed = new EmbedBuilder()

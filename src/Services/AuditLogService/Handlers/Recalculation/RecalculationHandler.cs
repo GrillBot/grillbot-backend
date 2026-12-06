@@ -18,8 +18,6 @@ public class RecalculationHandler(IServiceProvider serviceProvider)
             using (CreateCounter(action.GetType().Name))
                 await action.ProcessAsync(message);
         }
-
-        return;
     }
 
     private IEnumerable<RecalculationActionBase> GetRecalculationActions(RecalculationPayload payload)

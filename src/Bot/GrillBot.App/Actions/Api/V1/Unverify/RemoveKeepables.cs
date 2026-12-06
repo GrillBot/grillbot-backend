@@ -16,7 +16,7 @@ public class RemoveKeepables(
         var name = (string?)Parameters[1];
 
         await _unverifyClient.ExecuteRequestAsync(
-            async (client, ctx) => await client.DeleteKeepablesAsync(group, name, CancellationToken),
+            async (client, ctx) => await client.DeleteKeepablesAsync(group, name, ctx.CancellationToken),
             CancellationToken
         );
 

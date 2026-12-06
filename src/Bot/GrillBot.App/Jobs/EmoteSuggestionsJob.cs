@@ -11,9 +11,9 @@ public class EmoteSuggestionsJob(
     IEmoteServiceClient _emoteService
 ) : Job(serviceProvider)
 {
-    protected override async Task RunAsync(IJobExecutionContext context)
+    protected override async Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken)
     {
-        var result = await _emoteService.FinishSuggestionVotesAsync();
+        var result = await _emoteService.FinishSuggestionVotesAsync(cancellationToken);
 
         if (result > 0)
             context.Result = $"Finished votes: {result}";

@@ -9,7 +9,7 @@ public static class GuildExtensions
 {
     public static IRole? GetHighestRole(this IGuild guild, bool requireColor = false)
     {
-        var roles = requireColor ? guild.Roles.Where(o => o.Color != Color.Default) : guild.Roles.AsEnumerable();
+        var roles = requireColor ? guild.Roles.Where(o => o.Colors.PrimaryColor != Color.Default) : guild.Roles.AsEnumerable();
         return roles.MaxBy(o => o.Position);
     }
 

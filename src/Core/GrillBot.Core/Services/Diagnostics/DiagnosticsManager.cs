@@ -1,6 +1,7 @@
 ﻿using GrillBot.Core.Services.Diagnostics.Models;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using System.Diagnostics;
 
 namespace GrillBot.Core.Services.Diagnostics;
 
@@ -10,11 +11,10 @@ public class DiagnosticsManager
 
     private readonly SemaphoreSlim _semaphore = new(1);
 
-    public async Task OnRequestEndAsync(ActionExecutingContext context, ActionExecutedContext result, DateTime startAt)
+    public async Task OnRequestEndAsync(ActionExecutingContext context, ActionExecutedContext result, long startTimestamp)
     {
-        var now = DateTime.Now;
         var endpoint = $"{context.HttpContext.Request.Method} {context.ActionDescriptor.AttributeRouteInfo!.Template}";
-        var duration = Convert.ToInt32((now - startAt).TotalMilliseconds);
+        var duration = Convert.ToInt32(Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds);
         var success = result.Exception is null && result.Result is IStatusCodeActionResult { StatusCode: >= 200 };
 
         await _semaphore.WaitAsync(context.HttpContext.RequestAborted);

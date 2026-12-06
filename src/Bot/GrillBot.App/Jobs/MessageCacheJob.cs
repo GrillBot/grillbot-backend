@@ -11,7 +11,7 @@ public class MessageCacheJob(
     IMessageCacheManager _manager
 ) : Job(serviceProvider)
 {
-    protected override async Task RunAsync(IJobExecutionContext context)
+    protected override async Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         context.Result = await _manager.ProcessScheduledTaskAsync();
     }

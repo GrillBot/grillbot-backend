@@ -27,7 +27,7 @@ public class GuildInfo : CommandAction
         var animatedCount = Context.Guild.Emotes.Count - basicEmotesCount;
         var banCount = (await Context.Guild.GetBansAsync().FlattenAsync()).Count();
         var tier = Context.Guild.PremiumTier.ToString().ToLower().Replace("tier", "").Replace("none", "0");
-        var color = Context.Guild.GetHighestRole(true)?.Color ?? Color.Default;
+        var color = Context.Guild.GetHighestRole(true)?.Colors.PrimaryColor ?? Color.Default;
         var textChannels = await Context.Guild.GetTextChannelsAsync();
         var textChannelsCount = textChannels.Count(o => o is not IThreadChannel);
         var threadChannelsCount = textChannels.Count(o => o is IThreadChannel);

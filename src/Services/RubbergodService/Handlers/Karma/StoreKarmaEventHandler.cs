@@ -27,7 +27,6 @@ public class StoreKarmaEventHandler(
         }
 
         await ContextHelper.SaveChangesAsync(cancellationToken);
-        return;
     }
 
     private async Task<Dictionary<string, Core.Entity.Karma>> GetOrCreateEntitiesAsync(List<string> memberIds)

@@ -40,8 +40,6 @@ public class ErrorNotificationEventHandler(
         {
             withoutAccidentImage?.Dispose();
         }
-
-        return;
     }
 
     private async Task<TemporaryFile?> CreateWithoutAccidentImageAsync(ulong? userId, CancellationToken cancellationToken = default)

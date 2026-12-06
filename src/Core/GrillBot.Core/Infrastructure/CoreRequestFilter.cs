@@ -1,6 +1,7 @@
 ﻿using GrillBot.Core.Services.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Filters;
+using System.Diagnostics;
 
 namespace GrillBot.Core.Infrastructure;
 
@@ -8,7 +9,7 @@ public class RequestFilter(DiagnosticsManager _diagnosticsManager, IEnumerable<I
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        var startAt = DateTime.Now;
+        var startTimestamp = Stopwatch.GetTimestamp();
 
         SetXssProtection(context.HttpContext.Response);
         foreach (var filter in _filters)
@@ -19,7 +20,7 @@ public class RequestFilter(DiagnosticsManager _diagnosticsManager, IEnumerable<I
         foreach (var filter in _filters)
             await filter.AfterExecutionAsync(context.HttpContext.RequestAborted);
 
-        await _diagnosticsManager.OnRequestEndAsync(context, result, startAt);
+        await _diagnosticsManager.OnRequestEndAsync(context, result, startTimestamp);
     }
 
     private static void SetXssProtection(HttpResponse response)

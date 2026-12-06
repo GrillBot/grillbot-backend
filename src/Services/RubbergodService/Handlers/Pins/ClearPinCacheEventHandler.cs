@@ -14,7 +14,6 @@ public class ClearPinCacheEventHandler(
     {
         await RemoveItemAsync("md", message);
         await RemoveItemAsync("json", message);
-        return;
     }
 
     private async Task RemoveItemAsync(string type, ClearPinCachePayload payload)

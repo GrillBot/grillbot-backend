@@ -25,11 +25,11 @@ public abstract class Job(IServiceProvider serviceProvider) : IJob
     private bool RequireInitialization => GetType().GetCustomAttribute<DisallowUninitializedAttribute>() != null;
     private bool RequireAuthentication => GetType().GetCustomAttribute<RequireAuthenticationAttribute>() != null;
 
-    protected abstract Task RunAsync(IJobExecutionContext context);
+    protected abstract Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken);
 
     public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
     {
-        if (!await CanRunAsync()) return;
+        if (!await CanRunAsync(cancellationToken)) return;
 
         // Only manual runs (RunScheduledJob) carry a user; Quartz 4 throws on a missing key, so look it up safely.
         var user = context.MergedJobDataMap.TryGetValue("User", out var userValue) ? userValue as IUser : null;
@@ -47,8 +47,14 @@ public abstract class Job(IServiceProvider serviceProvider) : IJob
 
         try
         {
-            await RunAsync(context);
+            await RunAsync(context, cancellationToken);
             logRequest.Result = context.Result?.ToString() ?? "";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Shutdown or Interrupt: not a failure of the job itself.
+            logRequest.Result = "Interrupted";
+            await LoggingManager.InfoAsync(JobName, "Processing was interrupted.");
         }
         catch (Exception ex)
         {
@@ -82,13 +88,13 @@ public abstract class Job(IServiceProvider serviceProvider) : IJob
         return ResolveService<IMessageBus>().PublishAsync(payload).AsTask();
     }
 
-    private async Task<bool> CanRunAsync()
-        => (!RequireInitialization || InitManager.Get()) && !await IsJobDisabledAsync();
+    private async Task<bool> CanRunAsync(CancellationToken cancellationToken)
+        => (!RequireInitialization || InitManager.Get()) && !await IsJobDisabledAsync(cancellationToken);
 
-    private async Task<bool> IsJobDisabledAsync()
+    private async Task<bool> IsJobDisabledAsync(CancellationToken cancellationToken)
     {
         var dataCacheManager = serviceProvider.GetRequiredService<DataCacheManager>();
-        var disabledJobs = await dataCacheManager.GetValueAsync<List<string>>("DisabledJobs");
+        var disabledJobs = await dataCacheManager.GetValueAsync<List<string>>("DisabledJobs", cancellationToken);
 
         return (disabledJobs ?? []).Contains(JobName);
     }

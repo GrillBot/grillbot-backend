@@ -55,7 +55,7 @@ public class MemberRoleUpdatedProcessor(IServiceProvider serviceProvider) : Batc
             {
                 Id = id,
                 IsAdded = item.Added,
-                RoleColor = (role is null ? Color.Default : role.Color).ToString(),
+                RoleColor = (role is null ? Color.Default : role.Colors.PrimaryColor).ToString(),
                 RoleId = item.RoleId.ToString(),
                 RoleName = item.Name,
                 UserId = logData.Target.Id.ToString()

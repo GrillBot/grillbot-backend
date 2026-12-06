@@ -129,7 +129,7 @@ public partial class AuditOrchestrationHandler : IGuildMemberUpdatedEvent, IGuil
         var userId = user.Id.ToString();
         var logRequest = new LogRequest(LogType.UserJoined, DateTime.UtcNow, guildId, userId)
         {
-            UserJoined = new UserJoinedRequest { MemberCount = (int)user.Guild.GetMemberCount() }
+            UserJoined = new UserJoinedRequest { MemberCount = user.Guild.GetMemberCount() }
         };
 
         return PushPayloadAsync(logRequest);
@@ -145,7 +145,7 @@ public partial class AuditOrchestrationHandler : IGuildMemberUpdatedEvent, IGuil
         {
             UserLeft = new UserLeftRequest
             {
-                MemberCount = (int)guild.GetMemberCount(),
+                MemberCount = guild.GetMemberCount(),
                 UserId = user.Id.ToString()
             }
         };

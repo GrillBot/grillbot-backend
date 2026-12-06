@@ -11,7 +11,7 @@ public class UserSynchronizationJob(
     IServiceProvider serviceProvider
 ) : CleanerJobBase(serviceProvider)
 {
-    protected override async Task RunAsync(IJobExecutionContext context)
+    protected override async Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         var reportFields = new List<string>();
 

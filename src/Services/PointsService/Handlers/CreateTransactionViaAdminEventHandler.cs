@@ -27,7 +27,6 @@ public class CreateTransactionViaAdminEventHandler(
 
         await CommitTransactionAsync(transaction);
         await EnqueueUserForRecalculationAsync(message.GuildId, message.UserId);
-        return;
     }
 
     private async Task<bool> CanCreateTransactionAsync(CreateTransactionAdminPayload payload)

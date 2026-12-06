@@ -15,21 +15,21 @@ public class BirthdayCronJob(
     IServiceProvider serviceProvider
 ) : Job(serviceProvider)
 {
-    protected override async Task RunAsync(IJobExecutionContext context)
+    protected override async Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         using var repository = _databaseBuilder.CreateRepository();
         if (!await repository.User.HaveSomeoneBirthdayTodayAsync())
             return;
 
         var birthdayNotificationSection = _configuration.GetSection("Birthday:Notifications");
-        var guild = await DiscordClient.GetGuildAsync(birthdayNotificationSection.GetValue<ulong>("GuildId"));
+        var guild = await DiscordClient.GetGuildAsync(birthdayNotificationSection.GetValue<ulong>("GuildId"), options: new() { CancelToken = cancellationToken });
         if (guild == null)
         {
             context.Result = "Required guild for birthdays wasn't found.";
             return;
         }
 
-        var channel = await guild.GetTextChannelAsync(birthdayNotificationSection.GetValue<ulong>("ChannelId"));
+        var channel = await guild.GetTextChannelAsync(birthdayNotificationSection.GetValue<ulong>("ChannelId"), options: new() { CancelToken = cancellationToken });
         if (channel == null)
         {
             context.Result = "Required channel for birthdays wasn't found.";
@@ -41,6 +41,6 @@ public class BirthdayCronJob(
         var message = ((MessageResponse)result.Data!).Message;
 
         context.Result = message;
-        await channel.SendMessageAsync(message, allowedMentions: AllowedMentions.None);
+        await channel.SendMessageAsync(message, allowedMentions: AllowedMentions.None, options: new() { CancelToken = cancellationToken });
     }
 }

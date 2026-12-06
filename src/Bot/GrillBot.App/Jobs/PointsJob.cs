@@ -11,9 +11,9 @@ public class PointsJob(
     IServiceProvider serviceProvider
 ) : Job(serviceProvider)
 {
-    protected override async Task RunAsync(IJobExecutionContext context)
+    protected override async Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken)
     {
-        var result = await MergeValidTransactionsAsync();
+        var result = await MergeValidTransactionsAsync(cancellationToken);
         if (result is not null)
         {
             const string messageTemplate = "Expired:{0}, Merged:{1}, Duration: {2}, GuildCount: {3}, UserCount: {4}, TotalPoints: {5}, DeletedDailyStats: {6}";
@@ -23,11 +23,11 @@ public class PointsJob(
         }
     }
 
-    private async Task<MergeResult?> MergeValidTransactionsAsync()
+    private async Task<MergeResult?> MergeValidTransactionsAsync(CancellationToken cancellationToken)
     {
         try
         {
-            return await _pointsServiceClient.MergeValidTransctionsAsync();
+            return await _pointsServiceClient.MergeValidTransctionsAsync(cancellationToken);
         }
         catch (Refit.ApiException ex) when (ex.StatusCode == HttpStatusCode.NoContent)
         {

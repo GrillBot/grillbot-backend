@@ -74,7 +74,7 @@ public class UserInfo : CommandAction
     private EmbedBuilder Init(IGuildUser user)
     {
         return new EmbedBuilder()
-            .WithColor(user.GetHighestRole(true)?.Color ?? Color.Default)
+            .WithColor(user.GetHighestRole(true)?.Colors.PrimaryColor ?? Color.Default)
             .WithCurrentTimestamp()
             .WithFooter(Context.User)
             .WithTitle(Texts["User/InfoEmbed/Title", Locale]);

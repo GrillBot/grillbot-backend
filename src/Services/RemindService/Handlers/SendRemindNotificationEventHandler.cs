@@ -27,7 +27,6 @@ public class SendRemindNotificationEventHandler(
         remindMessage.IsSendInProgress = true;
         await ContextHelper.SaveChangesAsync(cancellationToken);
         await Publisher.PublishAsync(discordMessage);
-        return;
     }
 
     private async Task<RemindMessage?> GetRemindMessageAsync(int id)

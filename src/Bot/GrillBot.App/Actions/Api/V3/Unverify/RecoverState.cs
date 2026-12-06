@@ -26,15 +26,12 @@ public class RecoverState(
         try
         {
             await _unverifyClient.ExecuteRequestAsync(
-                async (client, ctx) => await client.CheckRecoveryRequirementsAsync(logId, cancellationToken: CancellationToken),
+                async (client, ctx) => await client.CheckRecoveryRequirementsAsync(logId, cancellationToken: ctx.CancellationToken),
                 CancellationToken
             );
         }
-        catch (ClientBadRequestException ex)
+        catch (ClientBadRequestException ex) when (!string.IsNullOrEmpty(ex.RawData))
         {
-            if (string.IsNullOrEmpty(ex.RawData))
-                throw;
-
             var validationError = JsonConvert.DeserializeObject<LocalizedMessageContent>(ex.RawData)!;
             var errorMessage = _texts[validationError, ApiContext.Language];
 

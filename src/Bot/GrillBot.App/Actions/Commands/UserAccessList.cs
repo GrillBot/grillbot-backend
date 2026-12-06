@@ -32,7 +32,7 @@ public class UserAccessList : CommandAction
             .WithFooter(Context.User)
             .WithAuthor(string.Format(Texts["User/AccessList/Title", Locale], user.GetFullName()), user.GetUserAvatarUrl())
             .WithMetadata(new UserAccessListMetadata { ForUserId = user.Id, Page = page })
-            .WithColor(user.GetHighestRole(true)?.Color ?? Color.Blue)
+            .WithColor(user.GetHighestRole(true)?.Colors.PrimaryColor ?? Color.Blue)
             .WithCurrentTimestamp();
     }
 

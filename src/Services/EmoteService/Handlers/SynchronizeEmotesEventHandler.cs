@@ -13,8 +13,6 @@ public class SynchronizeEmotesEventHandler(
     {
         await ClearEmotesAsync(message.GuildId);
         await InsertEmotesAsync(message.GuildId, message.Emotes);
-
-        return;
     }
 
     private async Task ClearEmotesAsync(string guildId)
