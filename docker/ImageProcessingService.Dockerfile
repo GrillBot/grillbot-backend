@@ -13,7 +13,8 @@ ARG DOTNET_VERSION=10.0
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
 WORKDIR /repo
 
-COPY Directory.Build.props Directory.Packages.props GrillBot.Backend.slnx ./
+COPY Directory.Build.props Directory.Packages.props GrillBot.Backend.slnx nuget.config ./
+COPY tests/Directory.Build.props ./tests/
 COPY --parents src/**/*.csproj tests/**/*.csproj ./
 RUN dotnet restore GrillBot.Backend.slnx -r linux-x64
 

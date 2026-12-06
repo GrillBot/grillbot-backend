@@ -24,8 +24,10 @@ WORKDIR /repo
 # Restore is done from the project files alone, so this layer is identical for
 # every image built from this repository and is reused until a dependency
 # actually changes. No NuGet feed or token is needed - the former
-# GrillBot.Core packages are project references now.
-COPY Directory.Build.props Directory.Packages.props GrillBot.Backend.slnx ./
+# GrillBot.Core packages are project references now, and nuget.config maps
+# every package to nuget.org.
+COPY Directory.Build.props Directory.Packages.props GrillBot.Backend.slnx nuget.config ./
+COPY tests/Directory.Build.props ./tests/
 COPY --parents src/**/*.csproj tests/**/*.csproj ./
 RUN dotnet restore GrillBot.Backend.slnx -r linux-x64
 

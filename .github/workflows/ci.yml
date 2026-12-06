@@ -203,10 +203,13 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
           restore-keys: nuget-${{ runner.os }}-
+      # Microsoft Testing Platform (global.json); each *.Tests project is an
+      # MSTest executable. Folders without a project file are skipped.
       - name: Test
         run: |
           for project in tests/*.Tests; do
-            dotnet test -c Debug "$project"
+            [ -n "$(find "$project" -maxdepth 1 -name '*.csproj' -print -quit)" ] || continue
+            dotnet test --project "$project" -c Debug
           done
 
   BuildNode:

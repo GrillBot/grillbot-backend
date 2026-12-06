@@ -156,8 +156,16 @@ tool for code-first migrations.
 ```bash
 dotnet restore GrillBot.Backend.slnx
 dotnet build -c Release GrillBot.Backend.slnx
-dotnet test tests/
+dotnet test --solution GrillBot.Backend.slnx
 ```
+
+`nuget.config` clears any inherited package sources and maps every package to
+nuget.org, so a user-level feed can't leak into restore.
+
+Tests run on [Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro)
+(`global.json` selects it for `dotnet test`): every `tests/*.Tests` project is an
+MSTest executable, set up once in `tests/Directory.Build.props`. Run one project
+with `dotnet test --project tests/GrillBot.Core.Tests`.
 
 The `Graphics` service is built separately:
 

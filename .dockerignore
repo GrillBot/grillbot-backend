@@ -10,9 +10,11 @@
 build
 
 # The restore step builds the whole solution graph, so the test project files
+# (and tests/Directory.Build.props, which turns them into MSTest executables)
 # have to be in the context - but the test sources never are.
 tests/**
 !tests/**/*.csproj
+!tests/Directory.Build.props
 
 # Dockerfiles themselves are passed with -f and never need to be in the context
 **/Dockerfile*
