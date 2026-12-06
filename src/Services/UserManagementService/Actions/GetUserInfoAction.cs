@@ -20,23 +20,53 @@ public class GetUserInfoAction(
     IServiceClientExecutor<IUnverifyServiceClient> _unverifyClient
 ) : ApiAction<UserManagementContext>(counterManager, context)
 {
+    /// <summary>
+    /// Roles the bot already authorized for reading any user: legacy V1 administrators, web administrators,
+    /// third-party API clients (checked against their allowed methods) and Discord commands.
+    /// </summary>
+    private static readonly string[] TrustedRoles = ["Admin", "Administrator", "ApiV2", "Command"];
+
+    private const string UserAdminPermission = "User(Admin)";
+
     public override async Task<ApiResult> ProcessAsync()
     {
         var userId = GetParameter<ulong>(0);
+        if (!CanReadUser(userId))
+            return new ApiResult(StatusCodes.Status403Forbidden, new { Message = "The current user is not allowed to read this user." });
+
         var userData = await GetUserDataAsync(userId);
+        var globalUser = await GetGlobalUserAsync(userId);
         var unverifyInfo = await GetUnverifyUserInfoAsync(userId);
         var infractions = await InfractionCounter.ComputeSummaryAsync(ContextHelper, userId, null, CancellationToken);
 
-        if (userData.Count == 0 && unverifyInfo is null && IsEmpty(infractions))
+        if (userData.Count == 0 && globalUser is null && unverifyInfo is null && IsEmpty(infractions))
             return ApiResult.NotFound();
 
         var result = new UserInfo(
             userId.ToString(),
             CreateGuildUserData(userData, unverifyInfo, infractions),
-            unverifyInfo?.SelfUnverifyMinimalTime
+            unverifyInfo?.SelfUnverifyMinimalTime,
+            globalUser?.HaveBirthday ?? false
         );
 
         return ApiResult.Ok(result);
+    }
+
+    private bool CanReadUser(ulong userId)
+    {
+        if (!CurrentUser.IsLogged)
+            return false;
+
+        if (TrustedRoles.Contains(CurrentUser.Role) || CurrentUser.Permissions.Contains(UserAdminPermission))
+            return true;
+
+        return CurrentUser.Id == userId.ToString();
+    }
+
+    private Task<GlobalUser?> GetGlobalUserAsync(ulong userId)
+    {
+        var query = DbContext.GlobalUsers.AsNoTracking().Where(o => o.UserId == userId);
+        return ContextHelper.ReadFirstOrDefaultEntityAsync(query, CancellationToken);
     }
 
     private Task<List<Core.Entity.GuildUser>> GetUserDataAsync(ulong userId)

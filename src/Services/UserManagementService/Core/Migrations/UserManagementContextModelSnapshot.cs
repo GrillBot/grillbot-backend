@@ -17,10 +17,23 @@ namespace UserManagementService.Core.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("UserManagementService.Core.Entity.GlobalUser", b =>
+                {
+                    b.Property<decimal>("UserId")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateOnly?>("Birthday")
+                        .HasColumnType("date");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("GlobalUsers");
+                });
 
             modelBuilder.Entity("UserManagementService.Core.Entity.GuildUser", b =>
                 {

@@ -1,46 +1,46 @@
-﻿using GrillBot.App.Actions.Api.V2;
+using GrillBot.App.Helpers;
 using GrillBot.App.Infrastructure.Jobs;
-using GrillBot.Data.Models.API;
+using GrillBot.Contracts.Bot.Events.Messages;
+using GrillBot.Core.Services.Common.Executor;
 using Quartz;
+using UserManagementService;
+using Wolverine;
 
 namespace GrillBot.App.Jobs;
 
 [DisallowConcurrentExecution]
 [DisallowUninitialized]
+[RequireAuthentication]
 public class BirthdayCronJob(
     IConfiguration _configuration,
-    IDiscordClient _discordClient,
-    GetTodayBirthdayInfo _apiAction,
-    GrillBotDatabaseBuilder _databaseBuilder,
+    IServiceClientExecutor<IUserManagementServiceClient> _userManagementClient,
+    BirthdayMessageHelper _messageHelper,
+    IMessageBus _messageBus,
     IServiceProvider serviceProvider
 ) : Job(serviceProvider)
 {
     protected override async Task RunAsync(IJobExecutionContext context, CancellationToken cancellationToken)
     {
-        using var repository = _databaseBuilder.CreateRepository();
-        if (!await repository.User.HaveSomeoneBirthdayTodayAsync())
+        var users = await _userManagementClient.ExecuteRequestAsync(
+            async (client, ctx) => await client.GetTodayBirthdaysAsync(ctx.AuthorizationToken, ctx.CancellationToken),
+            cancellationToken
+        );
+
+        // The result goes to the audit log, so it only says how many users have a birthday, never who.
+        context.Result = $"Users with birthday today: {users.Count}";
+        if (users.Count == 0)
             return;
 
-        var birthdayNotificationSection = _configuration.GetSection("Birthday:Notifications");
-        var guild = await DiscordClient.GetGuildAsync(birthdayNotificationSection.GetValue<ulong>("GuildId"), options: new() { CancelToken = cancellationToken });
-        if (guild == null)
-        {
-            context.Result = "Required guild for birthdays wasn't found.";
-            return;
-        }
+        var notifications = _configuration.GetSection("Birthday:Notifications");
+        var message = new DiscordSendMessagePayload(
+            notifications.GetValue<ulong>("GuildId"),
+            notifications.GetValue<ulong>("ChannelId"),
+            _messageHelper.Format(users, "cs"),
+            [],
+            "GrillBot",
+            new DiscordMessageAllowedMentions { AllowedTypes = AllowedMentionTypes.None }
+        );
 
-        var channel = await guild.GetTextChannelAsync(birthdayNotificationSection.GetValue<ulong>("ChannelId"), options: new() { CancelToken = cancellationToken });
-        if (channel == null)
-        {
-            context.Result = "Required channel for birthdays wasn't found.";
-            return;
-        }
-
-        _apiAction.UpdateContext("cs", _discordClient.CurrentUser);
-        var result = await _apiAction.ProcessAsync();
-        var message = ((MessageResponse)result.Data!).Message;
-
-        context.Result = message;
-        await channel.SendMessageAsync(message, allowedMentions: AllowedMentions.None, options: new() { CancelToken = cancellationToken });
+        await _messageBus.PublishAsync(message);
     }
 }

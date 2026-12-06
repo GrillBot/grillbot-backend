@@ -5,6 +5,7 @@ using GrillBot.Core.Extensions;
 using GrillBot.Core.Infrastructure.Actions;
 using GrillBot.Core.Models.Pagination;
 using GrillBot.Data.Models.API.Users;
+using GrillBot.Database.Enums;
 
 namespace GrillBot.App.Actions.Api.V1.User;
 
@@ -47,7 +48,7 @@ public class GetUserList : ApiAction
             Id = entity.Id,
             GlobalAlias = entity.GlobalAlias,
             DiscordStatus = entity.Status,
-            HaveBirthday = entity.Birthday is not null,
+            HaveBirthday = entity.HaveFlags(UserFlags.HaveBirthday),
             RegisteredAt = SnowflakeUtils.FromSnowflake(entity.Id.ToUlong()).LocalDateTime
         };
 

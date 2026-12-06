@@ -1,4 +1,5 @@
 using Discord.Interactions;
+using GrillBot.App.Infrastructure;
 using GrillBot.App.Services.Discord;
 using GrillBot.Common.Extensions;
 using GrillBot.Common.Managers.Events.Contracts;
@@ -54,12 +55,19 @@ public class AuditInteractionCommandHandler(IMessageBus _rabbitPublisher) : IInt
         switch (context.Interaction)
         {
             case SocketSlashCommand slashCommand:
-                request.IsValidToken = slashCommand.IsValidToken;
-                request.Parameters = slashCommand.Data.Options.Flatten(o => o.Options)
-                    .Where(o => o.Type != ApplicationCommandOptionType.SubCommand && o.Type != ApplicationCommandOptionType.SubCommandGroup)
-                    .Select(CreateParameterRequest)
-                    .ToList();
-                break;
+                {
+                    request.IsValidToken = slashCommand.IsValidToken;
+
+                    var sensitiveParameters = GetSensitiveParameterNames(command);
+                    request.Parameters = [.. slashCommand.Data.Options.Flatten(o => o.Options)
+                        .Where(o => o.Type != ApplicationCommandOptionType.SubCommand && o.Type != ApplicationCommandOptionType.SubCommandGroup)
+                        .Select(o => sensitiveParameters.Contains(o.Name)
+                            ? CreateParameterRequest(o.Type.ToString(), o.Name, SensitiveParameterAttribute.MaskedValue)
+                            : CreateParameterRequest(o)
+                        )
+                    ];
+                    break;
+                }
             case SocketMessageCommand messageCommand:
                 {
                     request.IsValidToken = messageCommand.IsValidToken;
@@ -109,6 +117,14 @@ public class AuditInteractionCommandHandler(IMessageBus _rabbitPublisher) : IInt
         }
 
         return request;
+    }
+
+    private static HashSet<string> GetSensitiveParameterNames(ICommandInfo command)
+    {
+        return command.Parameters
+            .Where(o => o.Attributes.OfType<SensitiveParameterAttribute>().Any())
+            .Select(o => o.Name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
     private static string ConvertValue(ApplicationCommandOptionType type, object value)

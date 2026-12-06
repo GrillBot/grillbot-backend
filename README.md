@@ -16,7 +16,7 @@ GrillBot is a Discord bot for fun and management of the VUT FIT Discord server.
 | Path | Contents |
 |---|---|
 | `src/Core/` | Shared libraries (`GrillBot.Core`, `.AsyncMessaging`, `.HealthCheck`, `.Metrics`, `.Redis`, `.Services`) |
-| `src/Contracts/` | `GrillBot.Contracts` — the integration events, requests and responses exchanged between services, one folder per bounded context |
+| `src/Contracts/` | `GrillBot.Contracts` — the integration commands, events, requests and responses exchanged between services, one folder per bounded context |
 | `src/Bot/` | Discord bot host (`GrillBot.App` + `Cache`, `Common`, `Data`, `Database`) |
 | `src/Services/` | `GrillBot.Services.Common`, 12 .NET microservices and the Node/TypeScript `Graphics` service |
 | `tests/` | MSTest projects for the core libraries |
@@ -55,6 +55,14 @@ a plain `record` that knows nothing about queues, and a test asserts that every
 event in `GrillBot.Contracts` has a route. Message records are named `*Payload`,
 `*Message`, `*Command` (asks one service to do something) or `*Event` (reports
 that something happened); the test recognizes all four suffixes.
+
+New messages use the command/event pattern explicitly. A **command** is an
+imperative request with exactly one owning consumer (`SetBirthdayCommand` → UserManagementService)
+and lives in the bounded context's `Commands/` folder. An **event** is a past-tense fact
+the owner publishes after its state changed, for any number of subscribers
+(`BirthdayChangedEvent` → bot), and lives in `Events/`. Older command-shaped
+messages (`*Payload`, `*Message`, `Start*Command`) stay in `Events/` until they are
+touched.
 
 Writing a handler needs no registration — Wolverine discovers any public class
 whose name ends in `Handler` with a `Handle`/`HandleAsync` method whose first

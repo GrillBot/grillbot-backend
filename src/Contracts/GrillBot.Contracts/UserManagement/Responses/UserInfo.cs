@@ -3,5 +3,6 @@
 public record UserInfo(
     string UserId,
     List<GuildUser> Guilds,
-    TimeSpan? SelfUnverifyMinimalTime
+    TimeSpan? SelfUnverifyMinimalTime,
+    bool HaveBirthday
 );

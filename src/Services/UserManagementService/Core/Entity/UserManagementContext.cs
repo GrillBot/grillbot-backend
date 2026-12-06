@@ -11,6 +11,7 @@ public class UserManagementContext(DbContextOptions options, DatabaseTelemetryCo
 
     public DbSet<GuildUserNickname> Nicknames => Set<GuildUserNickname>();
     public DbSet<GuildUser> GuildUsers => Set<GuildUser>();
+    public DbSet<GlobalUser> GlobalUsers => Set<GlobalUser>();
 
     public DbSet<WarningInfraction> Warnings => Set<WarningInfraction>();
     public DbSet<TimeoutInfraction> Timeouts => Set<TimeoutInfraction>();

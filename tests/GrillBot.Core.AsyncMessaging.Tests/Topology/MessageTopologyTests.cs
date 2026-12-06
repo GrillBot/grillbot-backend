@@ -21,7 +21,7 @@ public class MessageTopologyTests
         var events = typeof(Contracts.Points.Events.CreateTransactionPayload).Assembly
             .GetTypes()
             .Where(o => o is { IsClass: true, IsAbstract: false, IsPublic: true })
-            .Where(o => o.Namespace?.Contains(".Events") == true)
+            .Where(o => o.Namespace?.Contains(".Events") == true || o.Namespace?.EndsWith(".Commands") == true)
             .Where(IsIntegrationEvent)
             .ToList();
 
@@ -84,7 +84,8 @@ public class MessageTopologyTests
 
     /// <summary>
     /// An integration event is a record whose name ends in Payload, Message, Command or Event and that is not
-    /// a nested item of another payload (those live in child namespaces such as Events.Users).
+    /// a nested item of another payload (those live in child namespaces such as Events.Users). Commands live
+    /// either among the events or in a bounded context's own Commands namespace.
     /// </summary>
     private static bool IsIntegrationEvent(Type type)
     {
@@ -97,6 +98,7 @@ public class MessageTopologyTests
             return false;
 
         return type.Namespace!.EndsWith(".Events")
+            || type.Namespace!.EndsWith(".Commands")
             || type.Namespace!.Contains(".Events.Create")
             || type.Namespace!.Contains(".Events.Errors")
             || type.Namespace!.Contains(".Events.Guild")

@@ -14,5 +14,8 @@ public static class MessagingConstants
         public const string Timeout = "timeout";
         public const string Unverify = "unverify";
         public const string UnverifyModify = "unverify-modify";
+        public const string SetBirthday = "set-birthday";
+        public const string RemoveBirthday = "remove-birthday";
+        public const string BirthdayChanged = "birthday-changed";
     }
 }

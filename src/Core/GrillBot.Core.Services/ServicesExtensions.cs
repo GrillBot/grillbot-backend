@@ -99,6 +99,7 @@ public static class ServicesExtensions
         services.RegisterService<UserManagementService.IUserManagementServiceClient>(configuration);
         services.RegisterService<MessageService.IMessageServiceClient>(configuration);
         services.RegisterService<UnverifyService.IUnverifyServiceClient>(configuration);
+        services.RegisterService<IdentityService.IIdentityServiceClient>(configuration);
     }
 
     private static JsonSerializerOptions GetJsonSerializerOptions()

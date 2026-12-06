@@ -17,7 +17,7 @@ namespace GrillBot.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -202,9 +202,6 @@ namespace GrillBot.Database.Migrations
                     b.Property<string>("AvatarUrl")
                         .HasMaxLength(1024)
                         .HasColumnType("character varying(1024)");
-
-                    b.Property<DateTime?>("Birthday")
-                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("Flags")
                         .HasColumnType("integer");

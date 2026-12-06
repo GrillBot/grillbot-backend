@@ -9,4 +9,5 @@ public class MemberUpdatedPreview
     public bool SelfUnverifyMinimalTimeChange { get; set; }
     public bool FlagsChanged { get; set; }
     public bool PointsDeactivatedChanged { get; set; }
+    public bool HaveBirthdayChanged { get; set; }
 }

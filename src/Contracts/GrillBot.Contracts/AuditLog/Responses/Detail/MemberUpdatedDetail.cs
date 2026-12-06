@@ -11,4 +11,5 @@ public class MemberUpdatedDetail
     public Diff<string?>? SelfUnverifyMinimalTime { get; set; }
     public Diff<int?>? Flags { get; set; }
     public Diff<bool?>? PointsDeactivated { get; set; }
+    public Diff<bool?>? HaveBirthday { get; set; }
 }

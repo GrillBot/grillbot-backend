@@ -9,6 +9,7 @@ public static class ServiceExtensions
         services
             .AddScoped<DownloadHelper>()
             .AddScoped<ChannelHelper>()
+            .AddScoped<BirthdayMessageHelper>()
             .AddSingleton<BlobManagerFactoryHelper>();
 
         return services;

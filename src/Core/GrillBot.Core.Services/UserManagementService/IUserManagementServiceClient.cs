@@ -14,7 +14,10 @@ public interface IUserManagementServiceClient : IServiceClient
     Task<Dictionary<string, string>> GetGuildUsersWithNicknameAsync(ulong guildId, CancellationToken cancellationToken = default);
 
     [Get("/api/user/{userId}")]
-    Task<UserInfo> GetUserInfoAsync(ulong userId, CancellationToken cancellationToken = default);
+    Task<UserInfo> GetUserInfoAsync(ulong userId, [Header("Authorization")] string? authorization, CancellationToken cancellationToken = default);
+
+    [Get("/api/birthday/today")]
+    Task<List<TodayBirthdayUser>> GetTodayBirthdaysAsync([Header("Authorization")] string? authorization, CancellationToken cancellationToken = default);
 
     [Get("/api/infractions/dashboard")]
     Task<List<InfractionDashboardRow>> GetInfractionsDashboardAsync(CancellationToken cancellationToken = default);

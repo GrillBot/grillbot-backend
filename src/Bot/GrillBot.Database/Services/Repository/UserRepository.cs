@@ -93,31 +93,6 @@ public class UserRepository : SubRepositoryBase<GrillBotContext>
         }
     }
 
-    private IQueryable<User> GetUsersWithTodayBirthdayQuery()
-    {
-        var today = DateTime.Now;
-
-        return DbContext.Users.AsNoTracking()
-            .Where(o => o.Birthday != null && o.Birthday.Value.Month == today.Month && o.Birthday.Value.Day == today.Day)
-            .OrderBy(o => o.Id);
-    }
-
-    public async Task<bool> HaveSomeoneBirthdayTodayAsync()
-    {
-        using (CreateCounter())
-        {
-            return await GetUsersWithTodayBirthdayQuery().AnyAsync();
-        }
-    }
-
-    public async Task<List<User>> GetUsersWithTodayBirthday()
-    {
-        using (CreateCounter())
-        {
-            return await GetUsersWithTodayBirthdayQuery().ToListAsync();
-        }
-    }
-
     public async Task<List<User>> GetFullListOfUsers(bool? bots, IEnumerable<string>? mutualGuildIds, ulong? guildId)
     {
         using (CreateCounter())

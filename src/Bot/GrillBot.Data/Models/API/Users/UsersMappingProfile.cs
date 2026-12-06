@@ -34,13 +34,13 @@ public class UsersMappingProfile : AutoMapper.Profile
             .ForMember(o => o.Nickname, opt => opt.MapFrom(src => src.GuildUser.Nickname));
 
         CreateMap<Database.Entity.User, UserListItem>()
-            .ForMember(dst => dst.HaveBirthday, opt => opt.MapFrom(src => src.Birthday != null))
+            .ForMember(dst => dst.HaveBirthday, opt => opt.Ignore())
             .ForMember(dst => dst.Guilds, opt => opt.Ignore())
             .ForMember(dst => dst.DiscordStatus, opt => opt.MapFrom(src => src.Status))
             .ForMember(dst => dst.RegisteredAt, opt => opt.MapFrom(src => SnowflakeUtils.FromSnowflake(src.Id.ToUlong()).LocalDateTime));
 
         CreateMap<Database.Entity.User, UserDetail>()
-            .ForMember(dst => dst.HaveBirthday, opt => opt.MapFrom(src => src.Birthday != null))
+            .ForMember(dst => dst.HaveBirthday, opt => opt.Ignore())
             .ForMember(dst => dst.Guilds, opt => opt.Ignore())
             .ForMember(dst => dst.RegisteredAt, opt => opt.MapFrom(src => SnowflakeUtils.FromSnowflake(src.Id.ToUlong()).LocalDateTime));
 

@@ -5,6 +5,7 @@ using GrillBot.Common.Models;
 using PointsService;
 using GrillBot.Core.Exceptions;
 using GrillBot.Core.Extensions;
+using GrillBot.Database.Enums;
 using GrillBot.Database.Enums.Internal;
 using GrillBot.Core.Infrastructure.Actions;
 using ApiModels = GrillBot.Data.Models.API;
@@ -60,7 +61,7 @@ public class GetUserDetail(
             Language = entity.Language,
             Id = entity.Id,
             Flags = entity.Flags,
-            HaveBirthday = entity.Birthday is not null,
+            HaveBirthday = entity.HaveFlags(UserFlags.HaveBirthday),
             Status = entity.Status,
             Username = entity.Username,
             SelfUnverifyMinimalTime = entity.SelfUnverifyMinimalTime,
@@ -292,7 +293,7 @@ public class GetUserDetail(
     {
         try
         {
-            return await _userManagement.ExecuteRequestAsync((c, ctx) => c.GetUserInfoAsync(userId, ctx.CancellationToken));
+            return await _userManagement.ExecuteRequestAsync((c, ctx) => c.GetUserInfoAsync(userId, ctx.AuthorizationToken, ctx.CancellationToken));
         }
         catch (ClientNotFoundException)
         {

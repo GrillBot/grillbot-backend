@@ -53,5 +53,10 @@ public enum UserFlags
     /// <summary>
     /// User have disabled web admin access.
     /// </summary>
-    WebAdminDisabled = 512
+    WebAdminDisabled = 512,
+
+    /// <summary>
+    /// User has a birth date stored in UserManagementService. The date itself never leaves the service.
+    /// </summary>
+    HaveBirthday = 1024
 }

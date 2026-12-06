@@ -14,8 +14,9 @@ public class MemberUpdatedProcessor(IServiceProvider serviceProvider) : RequestP
     {
         if (request.MemberUpdated!.IsApiUpdate())
         {
-            var before = CreateMemberInfo(request.MemberUpdated.UserId, request.MemberUpdated.SelfUnverifyMinimalTime?.Before, request.MemberUpdated.Flags?.Before, request.MemberUpdated.PointsDeactivated?.Before);
-            var after = CreateMemberInfo(request.MemberUpdated.UserId, request.MemberUpdated.SelfUnverifyMinimalTime?.After, request.MemberUpdated.Flags?.After, request.MemberUpdated.PointsDeactivated?.After);
+            var data = request.MemberUpdated;
+            var before = CreateMemberInfo(data.UserId, data.SelfUnverifyMinimalTime?.Before, data.Flags?.Before, data.PointsDeactivated?.Before, data.HaveBirthday?.Before);
+            var after = CreateMemberInfo(data.UserId, data.SelfUnverifyMinimalTime?.After, data.Flags?.After, data.PointsDeactivated?.After, data.HaveBirthday?.After);
 
             entity.MemberUpdated = new MemberUpdated
             {
@@ -63,7 +64,7 @@ public class MemberUpdatedProcessor(IServiceProvider serviceProvider) : RequestP
         };
     }
 
-    private static MemberInfo CreateMemberInfo(string userId, string? selfUnverifyMinimalTime, int? flags, bool? pointsDeactivated)
+    private static MemberInfo CreateMemberInfo(string userId, string? selfUnverifyMinimalTime, int? flags, bool? pointsDeactivated, bool? haveBirthday)
     {
         return new MemberInfo
         {
@@ -71,7 +72,8 @@ public class MemberUpdatedProcessor(IServiceProvider serviceProvider) : RequestP
             Id = Guid.NewGuid(),
             UserId = userId,
             SelfUnverifyMinimalTime = selfUnverifyMinimalTime,
-            PointsDeactivated = pointsDeactivated
+            PointsDeactivated = pointsDeactivated,
+            HaveBirthday = haveBirthday
         };
     }
 

@@ -17,7 +17,7 @@ namespace AuditLogService.Core.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -661,6 +661,9 @@ namespace AuditLogService.Core.Migrations
 
                     b.Property<int?>("Flags")
                         .HasColumnType("integer");
+
+                    b.Property<bool?>("HaveBirthday")
+                        .HasColumnType("boolean");
 
                     b.Property<bool?>("IsDeaf")
                         .HasColumnType("boolean");

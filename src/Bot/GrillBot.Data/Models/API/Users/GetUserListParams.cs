@@ -6,6 +6,7 @@ using GrillBot.Core.Database;
 using GrillBot.Core.Infrastructure;
 using GrillBot.Core.Models.Pagination;
 using GrillBot.Core.Validation;
+using GrillBot.Database.Enums;
 using GrillBot.Database.Models;
 using GrillBot.Core.Extensions;
 
@@ -78,7 +79,7 @@ public class GetUserListParams : IQueryableModel<Database.Entity.User>, IDiction
             query = query.Where(o => (o.Flags & Flags) != 0);
 
         if (HaveBirthday)
-            query = query.Where(o => o.Birthday != null);
+            query = query.Where(o => (o.Flags & (int)UserFlags.HaveBirthday) != 0);
 
         if (Status != null)
             query = query.Where(o => o.Status == Status);

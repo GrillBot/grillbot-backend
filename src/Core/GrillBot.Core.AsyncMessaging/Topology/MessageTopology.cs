@@ -18,6 +18,7 @@ using RemindEvents = GrillBot.Contracts.Remind.Events;
 using RubbergodMessaging = GrillBot.Contracts.Rubbergod.Events.MessagingConstants;
 using SearchingEvents = GrillBot.Contracts.Searching.Events;
 using UnverifyEvents = GrillBot.Contracts.Unverify.Events;
+using UserManagementCommands = GrillBot.Contracts.UserManagement.Commands;
 using UserManagementEvents = GrillBot.Contracts.UserManagement.Events;
 
 namespace GrillBot.Core.AsyncMessaging.Topology;
@@ -147,6 +148,14 @@ public static class MessageTopology
         // User management
         new(typeof(UserManagementEvents.NicknameChangedMessage), UserManagementEvents.MessagingConstants.Exchange,
             UserManagementEvents.MessagingConstants.RoutingKeys.NicknameChanged, Queues.UserManagementService),
+
+        // User management - birthdays
+        new(typeof(UserManagementCommands.SetBirthdayCommand), UserManagementEvents.MessagingConstants.Exchange,
+            UserManagementEvents.MessagingConstants.RoutingKeys.SetBirthday, Queues.UserManagementService),
+        new(typeof(UserManagementCommands.RemoveBirthdayCommand), UserManagementEvents.MessagingConstants.Exchange,
+            UserManagementEvents.MessagingConstants.RoutingKeys.RemoveBirthday, Queues.UserManagementService),
+        new(typeof(UserManagementEvents.BirthdayChangedEvent), UserManagementEvents.MessagingConstants.Exchange,
+            UserManagementEvents.MessagingConstants.RoutingKeys.BirthdayChanged, Queues.Bot),
 
         // User management - infractions
         new(typeof(UserManagementEvents.MemberWarningPayload), UserManagementEvents.MessagingConstants.Exchange,

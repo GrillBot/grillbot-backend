@@ -195,6 +195,8 @@ public partial class StartArchivationHandler
             json["Flags"] = info.Flags.Value;
         if (info.PointsDeactivated is not null)
             json["PointsDeactivated"] = info.PointsDeactivated.Value;
+        if (info.HaveBirthday is not null)
+            json["HaveBirthday"] = info.HaveBirthday.Value;
 
         return json;
     }

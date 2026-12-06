@@ -196,7 +196,8 @@ public partial class SearchItemsAction
             FlagsChanged = o.Before.Flags != o.After.Flags,
             VoiceMuteChanged = o.Before.IsDeaf != o.After.IsDeaf || o.Before.IsMuted != o.After.IsMuted,
             SelfUnverifyMinimalTimeChange = o.Before.SelfUnverifyMinimalTime != o.After.SelfUnverifyMinimalTime,
-            PointsDeactivatedChanged = o.Before.PointsDeactivated != o.After.PointsDeactivated
+            PointsDeactivatedChanged = o.Before.PointsDeactivated != o.After.PointsDeactivated,
+            HaveBirthdayChanged = o.Before.HaveBirthday != o.After.HaveBirthday
         });
     }
 

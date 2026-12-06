@@ -1,19 +1,26 @@
-﻿namespace GrillBot.App.Actions.Commands.Birthday;
+﻿using GrillBot.Core.Services.Common.Exceptions;
+using GrillBot.Core.Services.Common.Executor;
+using UserManagementService;
 
-public class HaveBirthday : CommandAction
+namespace GrillBot.App.Actions.Commands.Birthday;
+
+public class HaveBirthday(IServiceClientExecutor<IUserManagementServiceClient> _userManagementClient) : CommandAction
 {
-    private GrillBotDatabaseBuilder DatabaseBuilder { get; }
-
-    public HaveBirthday(GrillBotDatabaseBuilder databaseBuilder)
-    {
-        DatabaseBuilder = databaseBuilder;
-    }
-
     public async Task<bool> ProcessAsync()
     {
-        using var repository = DatabaseBuilder.CreateRepository();
+        try
+        {
+            var userInfo = await _userManagementClient.ExecuteRequestAsync(
+                async (client, ctx) => await client.GetUserInfoAsync(Context.User.Id, ctx.AuthorizationToken, ctx.CancellationToken),
+                CancellationToken
+            );
 
-        var dbUser = await repository.User.FindUserAsync(Context.User);
-        return dbUser?.Birthday != null;
+            return userInfo.HaveBirthday;
+        }
+        catch (ClientNotFoundException)
+        {
+            // UserManagementService knows nothing about the user, so there is no birth date either.
+            return false;
+        }
     }
 }

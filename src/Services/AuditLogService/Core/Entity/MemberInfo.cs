@@ -20,4 +20,5 @@ public class MemberInfo
     public string? SelfUnverifyMinimalTime { get; set; }
     public int? Flags { get; set; }
     public bool? PointsDeactivated { get; set; }
+    public bool? HaveBirthday { get; set; }
 }

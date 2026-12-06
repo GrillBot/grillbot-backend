@@ -22,11 +22,6 @@ public class User
     [Required]
     public int Flags { get; set; }
 
-    public DateTime? Birthday { get; set; }
-
-    [NotMapped]
-    public bool BirthdayAcceptYear => Birthday != null && Birthday.Value.Year != 1;
-
     [StringLength(32)]
     [MinLength(2)]
     [Required]

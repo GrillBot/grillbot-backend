@@ -155,9 +155,7 @@ public static class ActionsExtensions
     {
         // Birthday
         services
-            .AddScoped<Commands.Birthday.AddBirthday>()
-            .AddScoped<Commands.Birthday.HaveBirthday>()
-            .AddScoped<Commands.Birthday.RemoveBirthday>();
+            .AddScoped<Commands.Birthday.HaveBirthday>();
 
         // EmoteSuggestions
         services
