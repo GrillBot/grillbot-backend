@@ -143,6 +143,38 @@ count also grows as records age, without any message. `ArchivationTelemetryWorke
 refreshes it every `Archivation:TelemetryRefreshInterval` (15 minutes), and the
 archivation run and the bulk delete refresh it after they change it.
 
+## Localization
+
+The bot answers in Czech (`cs`), English (`en-US`, `en-GB`), Polish (`pl`),
+Ukrainian (`uk`) and Russian (`ru`). The list lives in one place,
+`Locales.Supported` in `src/Core/GrillBot.Core/Localization/Locales.cs`, together
+with `Locales.Normalize`, which maps any Discord `UserLocale` or `Language` API
+header onto a supported locale (`cs-CZ` → `cs`, `uk-UA` → `uk`, `en-AU` → `en-US`,
+anything unknown → `en-US`).
+
+Locale codes are ISO 639-1 language codes, as Discord, .NET and Humanizer use them:
+`uk` is **Ukrainian** (Ukraine's country code `UA` is accepted as an alias, `ua` →
+`uk`), and British English is `en-GB`. Keep `uk` in file names and stored values;
+Discord rejects `ua` as a command localization locale.
+
+- Texts are in `src/Bot/GrillBot.Data/Resources/Localization`: `messages.<locale>.json`
+  for runtime texts (`TextsManager`) and `commands.<locale>.json` for slash-command
+  metadata (Discord.Net `JsonLocalizationManager`). Every `*.json` there is copied to
+  the output, so a new locale needs no `.csproj` edit.
+- A text missing in a locale falls back to `en-US`. Only a key missing in `en-US`
+  too throws.
+- Counted texts have three plural forms, `One`, `Few` and `Many`;
+  `Locales.GetPluralCategory` picks one using each language's CLDR rules. Languages
+  with fewer forms repeat a text.
+- For `pl`, `uk` and `ru`, command and option names stay English; only
+  descriptions and choice labels are translated. Czech translates the names too.
+- Services do not translate: they send localization keys and a locale, and the bot
+  resolves them.
+- CI runs `build/check-texts.py`, which requires every group to have all supported
+  locales with the same keys and placeholders, and checks Discord's limits on
+  command names and descriptions. Adding a locale means a new pair of files, a row
+  in `Locales.Supported` (plus its plural rule) and the locale list in the script.
+
 ## Requirements
 
 - [.NET SDK 10.0](https://dotnet.microsoft.com/download/dotnet/10.0)

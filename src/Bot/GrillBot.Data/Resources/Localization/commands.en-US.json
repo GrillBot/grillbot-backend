@@ -242,12 +242,12 @@
             "description": "Message to be converted. It is also possible to enter emoticons."
         }
     },
-    "rectjize": {
+    "reactjize": {
         "name": "reactjize",
         "description": "Convert text to emoji and set as reaction.",
         "message": {
             "name": "message",
-            "description": "Message to be converted. It is also possible to enter emoticons. Must not contain duplicate emotes/characters."
+            "description": "Message to convert. Emotes are allowed. Must not contain duplicate emotes/characters."
         },
         "reference": {
             "name": "reference",
@@ -275,8 +275,8 @@
                     "name": "channel",
                     "description": "The channel in which permissions are to be deleted."
                 },
-                "excludedUsers": {
-                    "name": "excludedUsers",
+                "excluded-users": {
+                    "name": "excluded-users",
                     "description": "List of users to exclude from the process."
                 }
             }
@@ -494,12 +494,10 @@
                 "name": "sort",
                 "description": "How should the roles sorted?",
                 "Members": {
-                    "name": "Members",
-                    "description": "According to the count of members"
+                    "name": "Members"
                 },
                 "Position": {
-                    "name": "Position",
-                    "description": "By position in the hierarchy"
+                    "name": "Position"
                 }
             }
         },
@@ -636,5 +634,4 @@
             }
         }
     }
-
 }

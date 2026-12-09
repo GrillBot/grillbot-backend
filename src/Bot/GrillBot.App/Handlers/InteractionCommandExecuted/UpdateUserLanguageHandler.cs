@@ -1,6 +1,6 @@
 ﻿using Discord.Interactions;
 using GrillBot.Common.Managers.Events.Contracts;
-using GrillBot.Common.Managers.Localization;
+using GrillBot.Core.Localization;
 
 namespace GrillBot.App.Handlers.InteractionCommandExecuted;
 
@@ -13,7 +13,7 @@ public class UpdateUserLanguageHandler(GrillBotDatabaseBuilder _databaseBuilder)
         var user = await repository.User.FindUserAsync(context.User);
         if (user == null) return;
 
-        user.Language = TextsManager.FixLocale(context.Interaction.UserLocale);
+        user.Language = Locales.Normalize(context.Interaction.UserLocale);
         await repository.CommitAsync();
     }
 }

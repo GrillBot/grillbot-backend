@@ -1,5 +1,5 @@
 using GrillBot.App.Managers;
-using GrillBot.Common.Managers.Localization;
+using GrillBot.Core.Localization;
 using GrillBot.Contracts.AuditLog.Enums;
 using GrillBot.Contracts.AuditLog.Events.Create;
 using GrillBot.Contracts.Bot.Events.Messages;
@@ -18,7 +18,8 @@ public abstract class MessageEventHandlerBase<TPayload>(
     ILoggerFactory _loggerFactory,
     IDiscordClient _discordClient,
     LocalizationManager _localizationManager,
-    IMessageBus _rabbitPublisher
+    IMessageBus _rabbitPublisher,
+    GrillBotDatabaseBuilder _databaseBuilder
 ) where TPayload : DiscordMessagePayloadData
 {
     protected IDiscordClient DiscordClient => _discordClient;
@@ -53,6 +54,24 @@ public abstract class MessageEventHandlerBase<TPayload>(
         return RabbitPublisher.PublishAsync(new CreateItemsMessage(logRequest)).AsTask();
     }
 
+    /// <summary>
+    /// Fills in the recipient's stored language for a localized direct message that names no locale,
+    /// so a service that knows nothing about the user's language can still have it written in it.
+    /// Messages to guild channels, and users without a stored language, keep the default locale.
+    /// </summary>
+    protected async Task FillRecipientLocaleAsync(TPayload payload, ulong? guildId, ulong channelId, CancellationToken cancellationToken = default)
+    {
+        if (guildId is not null || !payload.CanUseLocalization || !string.IsNullOrEmpty(payload.Locale))
+            return;
+
+        // A direct message is addressed by the recipient's user ID (see GetChannelAsync).
+        using var repository = _databaseBuilder.CreateRepository();
+        var user = await repository.User.FindUserByIdAsync(channelId, disableTracking: true, cancellationToken: cancellationToken);
+
+        if (!string.IsNullOrEmpty(user?.Language))
+            payload.WithLocalization(locale: user.Language);
+    }
+
     protected async Task<Embed?> CreateEmbedAsync(TPayload payload, CancellationToken cancellationToken = default)
     {
         if (payload.Embed is null)
@@ -62,7 +81,7 @@ public abstract class MessageEventHandlerBase<TPayload>(
             return !payload.Embed.IsValidEmbed() ? null : payload.Embed.ToBuilder().Build();
 
         if (!payload.ServiceData.TryGetValue("Language", out var language))
-            language = TextsManager.DefaultLocale;
+            language = Locales.Default;
 
         var localizedEmbed = await _localizationManager.CreateLocalizedEmbedAsync(payload.Embed, language, payload.ServiceData, cancellationToken);
         return localizedEmbed.Build();
@@ -75,7 +94,7 @@ public abstract class MessageEventHandlerBase<TPayload>(
         if (!payload.CanUseLocalization)
             return payload.Content.Key;
 
-        var locale = payload.Locale ?? TextsManager.DefaultLocale;
+        var locale = payload.Locale ?? Locales.Default;
         return await _localizationManager.TransformValueAsync(payload.Content!, locale, payload.ServiceData, cancellationToken);
     }
 }

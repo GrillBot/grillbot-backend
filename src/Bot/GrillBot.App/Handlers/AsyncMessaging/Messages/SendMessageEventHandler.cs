@@ -15,12 +15,15 @@ public class SendMessageEventHandler(
     ILoggerFactory loggerFactory,
     IDiscordClient discordClient,
     IMessageBus rabbitPublisher,
-    LocalizationManager localizationManager
-) : MessageEventHandlerBase<DiscordSendMessagePayload>(loggerFactory, discordClient, localizationManager, rabbitPublisher)
+    LocalizationManager localizationManager,
+    GrillBotDatabaseBuilder databaseBuilder
+) : MessageEventHandlerBase<DiscordSendMessagePayload>(loggerFactory, discordClient, localizationManager, rabbitPublisher, databaseBuilder)
 {
     public async Task HandleAsync(DiscordSendMessagePayload message, CancellationToken cancellationToken)
     {
         await DiscordClient.WaitOnConnectedState(cancellationToken);
+
+        await FillRecipientLocaleAsync(message, message.GuildId, message.ChannelId, cancellationToken);
 
         var channel = await GetChannelAsync(message.GuildId, message.ChannelId, cancellationToken);
         var embed = await CreateEmbedAsync(message, cancellationToken);

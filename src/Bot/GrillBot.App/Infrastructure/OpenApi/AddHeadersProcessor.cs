@@ -1,4 +1,5 @@
-﻿using NSwag;
+﻿using GrillBot.Core.Localization;
+using NSwag;
 using NSwag.Generation.Processors;
 using NSwag.Generation.Processors.Contexts;
 
@@ -15,7 +16,7 @@ public class AddHeadersProcessor : IOperationProcessor
             Type = NJsonSchema.JsonObjectType.String,
             IsRequired = false,
             Default = "cs",
-            Description = "Allowed values: cs, en-US"
+            Description = $"Allowed values: {string.Join(", ", Locales.Supported)}"
         });
 
         return true;

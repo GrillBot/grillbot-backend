@@ -1,6 +1,6 @@
 using Discord.Interactions;
 using GrillBot.Common.Managers.Events.Contracts;
-using GrillBot.Common.Managers.Localization;
+using GrillBot.Core.Localization;
 using GrillBot.Common.Managers.Logging;
 using GrillBot.Core.Extensions;
 using GrillBot.Core.Services.Common.Exceptions;
@@ -34,7 +34,7 @@ public class UnverifyOrchestrationHandler(
             new GrillBot.Contracts.Unverify.Events.Users.UserSyncItem(
                 context.User.Id,
                 context.User.IsBot,
-                TextsManager.FixLocale(context.Interaction.UserLocale)
+                Locales.Normalize(context.Interaction.UserLocale)
             )
         ]);
 

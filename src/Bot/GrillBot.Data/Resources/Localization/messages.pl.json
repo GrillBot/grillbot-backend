@@ -1,0 +1,689 @@
+{
+    "BirthdayModule": {
+        "Add": {
+            "Success": "Data urodzenia została zapisana."
+        },
+        "Remove": {
+            "Success": "Data urodzenia została usunięta."
+        },
+        "Have": {
+            "Yes": "Tak. Masz zapisane urodziny.",
+            "No": "Nie. Nie masz zapisanych urodzin."
+        },
+        "Info": {
+            "NoOneHave": "Dziś nikt nie ma urodzin. {0}",
+            "Parts": {
+                "WithYears": "**{0} ({1}) (wiek: {2})**",
+                "WithoutYears": "**{0} ({1})**"
+            },
+            "Template": {
+                "SingleForm": "Dziś urodziny ma {0} {1}",
+                "MultipleForm": "Dziś urodziny mają {0} i {1} {2}"
+            }
+        }
+    },
+    "BotModule": {
+        "BotInfo": {
+            "CreatedAt": "Utworzono",
+            "Uptime": "Czas działania",
+            "Repository": "Repozytorium",
+            "Documentation": "Dokumentacja",
+            "Swagger": "Swagger",
+            "PrivateAdmin": "Administracja (tylko dla administratorów)",
+            "PublicAdmin": "Administracja (dla wszystkich)",
+            "NavigationPage": "Strona nawigacyjna"
+        }
+    },
+    "ChannelModule": {
+        "ChannelInfo": {
+            "NoAccess": "Nie mogę podać ci informacji o kanale, bo nie masz do niego dostępu.",
+            "CreatedAt": "Utworzono",
+            "MemberCount": "Liczba członków",
+            "MemberCountValue": {
+                "One": "{0:N0} członek",
+                "Few": "{0:N0} członków",
+                "Many": "{0:N0} członków"
+            },
+            "NewsChannelTitle": "Informacje o kanale ogłoszeń",
+            "VoiceChannelTitle": "Informacje o kanale głosowym",
+            "ThreadChannelTitle": "Informacje o wątku",
+            "StageChannelTitle": "Informacje o scenie",
+            "TextChannelTitle": "Informacje o kanale tekstowym",
+            "ForumChannelTitle": "Informacje o forum",
+            "CategoryChannelTitle": "Informacje o kategorii",
+            "OtherChannelTitle:": "Informacje o nieznanym typie kanału ({0})",
+            "PermsCountValue": {
+                "One": "{0:N0} uprawnienie",
+                "Few": "{0:N0} uprawnienia",
+                "Many": "{0:N0} uprawnień"
+            },
+            "PermsCount": "Użytkownicy: {0}\nRole: {1}",
+            "PermsCountTitle": "Liczba uprawnień",
+            "Channel": "Kanał",
+            "TagsCount": "Liczba tagów",
+            "TagsCountValue": {
+                "One": "{0:N0} tag",
+                "Few": "{0:N0} tagi",
+                "Many": "{0:N0} tagów"
+            },
+            "ThreadCount": "Liczba wątków",
+            "PublicThreadCountValue": {
+                "One": "{0:N0} wątek publiczny",
+                "Few": "{0:N0} wątki publiczne",
+                "Many": "{0:N0} wątków publicznych"
+            },
+            "PrivateThreadCountValue": {
+                "One": "{0:N0} wątek prywatny",
+                "Few": "{0:N0} wątki prywatne",
+                "Many": "{0:N0} wątków prywatnych"
+            },
+            "MessageCount": "Liczba wiadomości",
+            "MessageCountValue": {
+                "One": "{0:N0} wiadomość",
+                "Few": "{0:N0} wiadomości",
+                "Many": "{0:N0} wiadomości"
+            },
+            "FirstMessage": "Pierwsza wiadomość",
+            "LastMessage": "Ostatnia wiadomość",
+            "Flags": {
+                "CommandsDisabled": "Wszystkie polecenia wyłączone",
+                "AutoReplyDeactivated": "Automatyczne odpowiedzi wyłączone",
+                "StatsHidden": "Ukryte statystyki",
+                "EphemeralCommands": "Ukryte polecenia",
+                "PointsDeactivated": "Punkty wyłączone"
+            },
+            "Configuration": "Konfiguracja",
+            "TopTen": "TOP 10 użytkowników"
+        },
+        "GetChannelboard": {
+            "NoAccess": "Nie masz dostępu do żadnego kanału.",
+            "NoActivity": "Jak dotąd nie zarejestrowano żadnej aktywności w kanałach.",
+            "Counts": {
+                "One": "{0:N0} wiadomość",
+                "Few": "{0:N0} wiadomości",
+                "Many": "{0:N0} wiadomości"
+            },
+            "Row": "**{0}.** #{1} ({2})",
+            "Title": "Statystyki aktywności w kanałach"
+        },
+        "PostMessage": {
+            "GuildNotFound": "Nie udało się znaleźć serwera.",
+            "ChannelNotFound": "Nie udało się znaleźć kanału na serwerze {0}.",
+            "NoContent": "Nie podano żadnej poprawnej treści do wysłania.",
+            "Success": "Wiadomość została wysłana."
+        },
+        "ChannelDetail": {
+            "ChannelNotFound": "Nie znaleziono żądanego kanału."
+        },
+        "ChannelSimpleList": {
+            "NoMutualGuild": "Nie jesteś razem z botem na żądanym serwerze."
+        },
+        "Clean": {
+            "ResultMessage": "Usunięto wiadomości: **{0}**\nW tym przypiętych: **{1}**",
+            "UnsupportedChannel": "Wiadomości można usuwać tylko z kanałów tekstowych."
+        }
+    },
+    "DuckModule": {
+        "GetDuckInfo": {
+            "CannotGetState": "Nie udało się ustalić stanu klubu. Spróbuj ponownie później albo zajrzyj do kanału {0}",
+            "DuckName": "U Kachničky",
+            "Closed": "Kachna jest zamknięta.",
+            "NextAll": "Ponownie otworzy się (w trybie dostępu dla wszystkich) {0}.",
+            "NextBar": "następny bar z piwem",
+            "NextTearoom": "następna herbaciarnia",
+            "NotPlanned": "nic nie zaplanowano",
+            "OpenAll": "Kachna jest otwarta dla wszystkich do {0}.",
+            "ForAllDescriptionTitle": "Co to oznacza?",
+            "ForAllDescription": "Wszyscy studenci VUT z przedmiotem na FIT mogą teraz wejść do klubu, nawet gdy bar jest zamknięty. Zajrzyj na <https://sufitvut.cz/k4a.en>!",
+            "OpenEvent": "W klubie trwa wydarzenie (bar może nie działać).",
+            "OpenBar": "Kachna jest otwarta – z barem i piwem!",
+            "OpenTearoom": "Kachna działa jako herbaciarnia!",
+            "TimeToClose": "Kończymy {0}.",
+            "Opening": "otwarte od",
+            "Closing": "otwarte do",
+            "Note": "Uwaga"
+        }
+    },
+    "GuildModule": {
+        "GetInfo": {
+            "CategoryCount": "Liczba kategorii",
+            "TextChannelCount": "Liczba kanałów tekstowych",
+            "ThreadsCount": "Liczba wątków",
+            "VoiceChannelCount": "Liczba kanałów głosowych",
+            "RoleCount": "Liczba ról",
+            "EmoteCount": "Liczba emotek (zwykłych/animowanych)",
+            "BanCount": "Liczba banów",
+            "CreatedAt": "Utworzono",
+            "Owner": "Właściciel",
+            "MemberCount": "Liczba członków",
+            "PremiumTier": "Poziom serwera",
+            "BoosterCount": "Liczba boosterów",
+            "Improvements": "Ulepszenia",
+            "DetailsTitle": "Szczegóły",
+            "DetailsText": "Szczegółowe informacje o serwerze znajdziesz w administracji webowej (https://private.grillbot.eu/)",
+            "Features": {
+                "AnimatedIcon": "Animowana ikona",
+                "Banner": "Baner",
+                "Commerce": "eCommerce",
+                "Community": "Tryb społeczności",
+                "Discoverable": "Publicznie widoczny",
+                "InviteSplash": "Tło zaproszenia",
+                "MemberVerificationGateEnabled": "Weryfikacja przy dołączaniu",
+                "News": "Ogłoszenia",
+                "Partnered": "Program partnerski",
+                "PreviewEnabled": "Podgląd serwera przed dołączeniem",
+                "VanityUrl": "Własny adres zaproszenia",
+                "Verified": "Zweryfikowany serwer",
+                "VIPRegions": "Region głosowy VIP",
+                "WelcomeScreenEnabled": "Ekran powitalny",
+                "MonetizationEnabled": "Monetyzacja",
+                "MoreStickers": "Naklejki",
+                "PrivateThreads": "Prywatne wątki",
+                "RoleIcons": "Ikony ról",
+                "SevenDayThreadArchive": "Archiwizacja wątków po tygodniu",
+                "ThreeDayThreadArchive": "Archiwizacja wątków po 3 dniach",
+                "TicketedEventsEnabled": "Wydarzenia",
+                "AnimatedBanner": "Animowany baner",
+                "TextInVoiceEnabled": "Tekst w kanałach głosowych",
+                "ThreadsEnabled": "Wątki",
+                "ChannelBanner": "Baner kanału",
+                "Hub": "Serwer szkolny",
+                "MoreEmoji": "Więcej emotek",
+                "RoleSubscriptionsAvailableForPurchase": "Płatne role",
+                "MemberProfiles": "Alternatywne profile użytkowników",
+                "NewThreadPermissions": "",
+                "ThreadsEnabledTesting": "",
+                "AutoModeration": "AutoMod",
+                "DiscoverableDisabled": "",
+                "EnabledDiscoverableBefore": "",
+                "Featureable": "",
+                "ForceRelay": "",
+                "HasDirectoryEntry": "",
+                "InternalEmployeeOnly": "Tylko dla pracowników Discorda",
+                "LinkedToHub": "Połączony z serwerem szkolnym",
+                "PremiumTier3Override": "",
+                "RelayEnabled": "",
+                "RoleSubscriptionsEnabled": "Płatne role włączone",
+                "ThreadsDefaultAutoArchiveDuration": "",
+                "DeveloperSupportServer": "Serwer wsparcia",
+                "InvitesDisabled": "",
+                "RaidAlertsDisabled": "Alerty o rajdach wyłączone",
+                "ClydeEnabled": "Clyde AI",
+                "GuildWebPageVanityUrl": "Własny adres strony serwera"
+            }
+        },
+        "GuildDetail": {
+            "NotFound": "Nie udało się znaleźć żądanego serwera."
+        },
+        "UpdateGuild": {
+            "AdminChannelNotFound": "Nie udało się znaleźć kanału administracyjnego.",
+            "MuteRoleNotFound": "Nie udało się znaleźć roli oznaczającej wyciszenie użytkownika podczas unverify.",
+            "VoteChannelNotFound": "Nie udało się znaleźć kanału do publicznych głosowań.",
+            "BotRoomChannelNotFound": "Nie udało się znaleźć kanału dla botów.",
+            "AssociationRoleNotFound": "Nie udało się znaleźć roli stowarzyszenia."
+        }
+    },
+    "MathModule": {
+        "SolveExpression": {
+            "Expression": "Wyrażenie",
+            "ComputeFailed": "Obliczenie nie powiodło się",
+            "Report": "Raport",
+            "Result": "Wynik",
+            "Timeout": "Przekroczono limit czasu obliczania wyrażenia"
+        }
+    },
+    "MemeModule": {
+        "Hi": {
+            "Template": "Cześć {0} {1}"
+        }
+    },
+    "RemindModule": {
+        "Create": {
+            "Success": "Przypomnienie zostało utworzone.",
+            "CopyMessage": "Jeśli ktoś też chce otrzymać to przypomnienie, niech kliknie przycisk {0}.",
+            "Validation": {
+                "MustInFuture": "Data i godzina przypomnienia muszą być w przyszłości.",
+                "MinimalTimeTemplate": "Minimalny czas do przypomnienia to {0}.",
+                "MinimalTime": {
+                    "One": "{0:N0} minuta",
+                    "Few": "{0:N0} minuty",
+                    "Many": "{0:N0} minut"
+                },
+                "MessageRequired": "Treść przypomnienia jest wymagana.",
+                "MaxLengthExceeded": "Treść przypomnienia może mieć maksymalnie 1024 znaki."
+            }
+        },
+        "CancelRemind": {
+            "Cancelled": "Przypomnienie zostało anulowane.",
+            "CancelledWithNotify": "Przypomnienie zostało anulowane, a docelowy użytkownik został powiadomiony.",
+            "NotFound": "Nie znaleziono żądanego przypomnienia.",
+            "AlreadyCancelled": "Nie można anulować przypomnienia, które zostało już anulowane.",
+            "AlreadyNotified": "Nie można anulować przypomnienia, które zostało już wysłane.",
+            "InvalidOperator": "Przypomnienie może anulować tylko jego adresat lub twórca.",
+            "RemindInProgress": "Nie można anulować przypomnienia, którego przetwarzanie już się rozpoczęło."
+        },
+        "Suggestions": {
+            "Incoming": "Przychodzące #{0} ({1}) od użytkownika {2}",
+            "Outgoing": "Wychodzące #{0} ({2}) do użytkownika {2}"
+        },
+        "NotifyMessage": {
+            "ForceTitle": "Masz nowe przypomnienie (dostarczone przed czasem)",
+            "Title": "Masz nowe przypomnienie",
+            "Fields": {
+                "Id": "ID",
+                "From": "Od",
+                "Attention": "UWAGA",
+                "Message": "Wiadomość",
+                "Options": "Opcje"
+            },
+            "Postponed": "To przypomnienie zostało już odłożone {0}x",
+            "Options": "Jeśli chcesz odłożyć to przypomnienie, kliknij przycisk z odpowiednią liczbą godzin."
+        },
+        "Copy": {
+            "RemindNotFound": "Nie udało się znaleźć oryginalnego przypomnienia.",
+            "SelfCopy": "To przypomnienie zostało utworzone przez ciebie, więc nie możesz otrzymać jego kopii.",
+            "WasCancelled": "To przypomnienie zostało anulowane.",
+            "WasSent": "To przypomnienie zostało już wysłane.",
+            "CopyExists": "Masz już kopię tego przypomnienia utworzoną przyciskiem. Nie możesz utworzyć kolejnej."
+        },
+        "List": {
+            "Embed": {
+                "Title": "Lista oczekujących przypomnień użytkownika {0}",
+                "NoItems": "Użytkownik {0} nie ma żadnych oczekujących przypomnień.",
+                "RowTitle": "#{0} - Od {1}, {2} (za {3})"
+            }
+        }
+    },
+    "SearchingModule": {
+        "CreateSearch": {
+            "Success": "Wyszukiwanie zostało zapisane."
+        },
+        "RemoveSearch": {
+            "Success": "Wyszukiwanie zostało usunięte.",
+            "InsufficientPermissions": "To wyszukiwanie nie zostało utworzone przez ciebie i nie masz wyższych uprawnień do usuwania wyszukiwań.",
+            "UnknownExecutor": "Błąd wewnętrzny. Nie udało się cię odnaleźć.",
+            "NotFound": "Nie znaleziono niczego pasującego do twojego wyszukiwania."
+        },
+        "List": {
+            "Embed": {
+                "Title": "Wyszukiwania w kanale #{0}",
+                "NoItems": "Nikt jeszcze niczego nie szuka w kanale {0}.",
+                "NoItemsWithQuery": "Nikt jeszcze niczego nie szuka w kanale {0}. Spróbuj innego wyszukiwanego tekstu."
+            }
+        }
+    },
+    "Unverify": {
+        "Validation": {
+            "KeepableCountExceeded": "Nie można zachować więcej niż {0} ról i kanałów.",
+            "GuildOwner": "Nie można odebrać dostępu, ponieważ użytkownik **{0}** jest właścicielem tego serwera.",
+            "Administrator": "Nie można odebrać dostępu, ponieważ użytkownik **{0}** ma uprawnienia administratora.",
+            "MultipleUnverify": "Nie można odebrać dostępu, ponieważ użytkownik **{0}** ma już odebrany dostęp do **{1}**.",
+            "MustBeInFuture": "Koniec unverify musi być w przyszłości.",
+            "MinimalTime": "Minimalny czas unverify to {0}",
+            "HigherRoles": "Nie można odebrać dostępu, ponieważ użytkownik **{0}** ma wyższe role. **({1})**",
+            "UnverifyWithoutReason": "Nie można odebrać dostępu bez powodu. Przeczytaj pomoc i spróbuj ponownie.",
+            "UndefinedKeepable": "{0} nie może zostać zachowane.",
+            "Recovery": {
+                "LogNotFound": "Nie znaleziono wpisu w logu dotyczącego unverify.",
+                "LogIdOrNumberRequired": "Wymagane jest ID lub numer wpisu w logu.",
+                "ActiveUnverifyExists": "Nie można przywrócić dostępu, ponieważ użytkownik ma obecnie aktywne unverify."
+            }
+        },
+        "Update": {
+            "UnverifyNotFound": "Nie można zaktualizować czasu dla wskazanego użytkownika. Nie znaleziono unverify.",
+            "NotEnoughTime": "Aktualizacja daty i godziny nie jest już możliwa. Czas minął lub zostało mniej niż pół minuty."
+        },
+        "Message": {
+            "UnverifyToChannelWithReason": "Tymczasowe odebranie dostępu użytkownikowi **{0}** zostało wykonane. Dostęp zostanie przywrócony **{1}**. Powód: {2}",
+            "UnverifyToChannelWithoutReason": "Tymczasowe odebranie dostępu użytkownikowi **{0}** zostało wykonane. Dostęp zostanie przywrócony **{1}**.",
+            "PrivateUnverifyWithReason": "Wszystkie twoje uprawnienia na serwerze **{0}** zostały tymczasowo odebrane. Dostęp zostanie ci przywrócony **{1}**. Powód: {2}",
+            "PrivateUnverifyWithoutReason": "Wszystkie twoje uprawnienia na serwerze **{0}** zostały tymczasowo odebrane. Dostęp zostanie ci przywrócony **{1}**",
+            "PrivateUpdate": "Czas odebrania twoich uprawnień na serwerze **{0}** został zaktualizowany. Dostęp zostanie ci przywrócony **{1}**.",
+            "PrivateUpdateWithReason": "Czas odebrania twoich uprawnień na serwerze **{0}** został zaktualizowany. Dostęp zostanie ci przywrócony **{1}**. Powód: *{2}*",
+            "UpdateToChannel": "Koniec odebrania dostępu użytkownikowi **{0}** został zaktualizowany.\nDostęp zostanie przywrócony **{1}**",
+            "UpdateToChannelWithReason": "Koniec odebrania dostępu użytkownikowi **{0}** został zaktualizowany.\nDostęp zostanie przywrócony **{1}**\nPowód: *{2}*",
+            "PrivateManuallyRemovedUnverify": "Dostęp do serwera **{0}** został ci przywrócony przed czasem.",
+            "ManuallyRemoveToChannel": "Przywrócenie dostępu przed czasem użytkownikowi **{0}** zostało zakończone.",
+            "ManuallyRemoveFailed": "Przywrócenie dostępu przed czasem użytkownikowi **{0}** nie powiodło się. ({1})",
+            "RemoveAccessUnverifyNotFound": "Nie można przywrócić dostępu przed czasem użytkownikowi **{0}**. Nie znaleziono unverify.",
+            "UnverifyFailedToChannel": "Tymczasowe odebranie dostępu użytkownikowi **{0}** nie powiodło się. Użytkownik został przywrócony do pierwotnego stanu."
+        },
+        "GuildNotFound": "Nie znaleziono serwera, na którym powinno być unverify.",
+        "DestUserNotFound": "Nie znaleziono użytkownika, któremu miało zostać przypisane unverify.",
+        "Recover": {
+            "LogItemNotFound": "Nie znaleziono wpisu o odebraniu dostępu.",
+            "ValidUnverify": "Nie można przywrócić dostępu, ponieważ ten użytkownik ma obecnie aktywne unverify.",
+            "GuildNotFound": "Nie udało się znaleźć serwera, na którym nałożono unverify.",
+            "MemberNotFound": "Nie udało się znaleźć użytkownika na serwerze {0}."
+        },
+        "ListEmbed": {
+            "NoUnverify": "Obecnie nie trwa żadne unverify.",
+            "Title": "Tymczasowe odebranie dostępu",
+            "Fields": {
+                "StartAt": "Początek",
+                "EndAt": "Koniec",
+                "EndFor": "Koniec za",
+                "Selfunverify": "Selfunverify",
+                "Reason": "Powód",
+                "RetainedRoles": "Zachowane role",
+                "RemovedRoles": "Odebrane role",
+                "RetainedChannels": "Zachowane kanały",
+                "RemovedChannels": "Odebrane kanały"
+            },
+            "Boolean": {
+                "True": "Tak",
+                "False": "Nie"
+            }
+        },
+        "SelfUnverify": {
+            "GenericError": "Wykonanie selfunverify nie powiodło się.",
+            "Keepables": {
+                "Exists": "Rola lub kanał do zachowania {0}/{1} już istnieje.",
+                "GroupNotExists": "Grupa ról lub kanałów do zachowania {0} nie istnieje.",
+                "NotExists": "Rola lub kanał do zachowania {0}/{1} nie istnieje.",
+                "List": {
+                    "NoKeepables": "Nie znaleziono żadnych dostępów, które można zachować.",
+                    "Title": "Role i kanały, które można zachować",
+                    "Other": "Inne"
+                }
+            }
+        },
+        "Forbidden": "Nie można przywrócić dostępu, ponieważ nie udało się cię zweryfikować.",
+        "UnverifyStarted": "Rozpoczęto odbieranie dostępu użytkownikowi **{0}**."
+    },
+    "AuditLog": {
+        "RemoveItem": {
+            "NotFound": "Nie znaleziono żądanego wpisu w logu."
+        },
+        "List": {
+            "TypesCombination": "Nie można jednocześnie filtrować i wykluczać tych samych typów.",
+            "IdNotNumber": "ID[{0}] nie jest liczbą."
+        },
+        "GetFileContent": {
+            "NotFound": "Nie znaleziono żądanego pliku."
+        },
+        "CreateLogItem": {
+            "Required": "Wybierz jeden typ wpisu.",
+            "MultipleTypes": "Wybrano kilka typów wpisu. Wybierz tylko jeden."
+        }
+    },
+    "Auth": {
+        "CreateToken": {
+            "UserNotFound": "Użyto nieprawidłowego tokena lub użytkownik nie istnieje. Zaloguj się ponownie.",
+            "PublicAdminBlocked": "Użytkownik {0} ma zablokowany dostęp do publicznej administracji.",
+            "PrivateAdminDisabled": "Użytkownik {0} nie ma uprawnień dostępu do prywatnej administracji."
+        }
+    },
+    "AutoReply": {
+        "NotFound": "Nie znaleziono żądanej automatycznej odpowiedzi o ID {0}."
+    },
+    "User": {
+        "NotFound": "Nie znaleziono użytkownika o tym identyfikatorze.",
+        "UserStatus": {
+            "Online": "Online",
+            "Offline": "Offline",
+            "DoNotDisturb": "Nie przeszkadzać",
+            "Idle": "Nieaktywny"
+        },
+        "InfoEmbed": {
+            "Title": "Informacje o użytkowniku",
+            "Fields": {
+                "State": "Status",
+                "Roles": "Role",
+                "CreatedAt": "Utworzono",
+                "ActiveDevices": "Aktywne urządzenia",
+                "JoinedAt": "Data dołączenia (kolejność)",
+                "PremiumSince": "Boost od",
+                "Points": "Punkty",
+                "Reactions": "Reakcje (dane / otrzymane)",
+                "MessageCount": "Liczba wiadomości",
+                "UnverifyCount": "Liczba unverify",
+                "SelfUnverifyCount": "Liczba selfunverify",
+                "UnverifyInfo": "Informacje o unverify",
+                "UsedInvite": "Użyte zaproszenie",
+                "MostActiveChannel": "Najaktywniejszy kanał",
+                "LastMessageIn": "Ostatnia wiadomość w",
+                "WebAdminDetails": "Szczegóły",
+                "Badges": "Odznaki"
+            },
+            "NoRoles": "*Użytkownik nie ma żadnych ról.*",
+            "UnverifyRow": "Użytkownik ma {0}unverify do {1}. {2}",
+            "ReasonRow": "Powód: {0}",
+            "UsedVanityInviteRow": "**{0}**\n{1}",
+            "UsedInviteRow": "**{0}**\nAutor: **{1}** (**{2}**)",
+            "VanityInvite": "Uniwersalne zaproszenie",
+            "WebAdminDetails": "Nie udało się zmieścić wszystkich informacji, pozostałe są dostępne w administracji webowej."
+        },
+        "AccessList": {
+            "Title": "Lista dostępów użytkownika {0}",
+            "NoAccess": "Użytkownik nie ma dostępu do żadnego kanału.",
+            "WithoutCategory": "Bez kategorii"
+        },
+        "Infractions": {
+            "UnknownUser": "Nieznany użytkownik ({0})",
+            "Unverify": "Unverify",
+            "Timeout": "Wyciszenie",
+            "Warning": "Ostrzeżenie"
+        },
+        "Validation": {
+            "CannotHideMissingGuildId": "Nie można ukryć użytkowników, których nie ma na serwerze. Najpierw wypełnij filtr serwera."
+        }
+    },
+    "Emojization": {
+        "NoContent": "Nie podano treści do przekształcenia.",
+        "DuplicateChar": "Znaleziono duplikat ({0}).",
+        "Done": "Gotowe",
+        "EmptyResult": "Przekształcenie nie powiodło się. Wiadomość zawiera wyłącznie nieprawidłowe znaki."
+    },
+    "Points": {
+        "Service": {
+            "Increment": {
+                "UserNotFound": "Nie można przekazać punktów, ponieważ nie znaleziono użytkownika, który ma je otrzymać.",
+                "NotAcceptable": "Nie udało się utworzyć nowej transakcji punktów. Sprawdź, czy użytkownik nie jest botem, ma włączone punkty i czy taka transakcja jeszcze nie istnieje."
+            },
+            "Transfer": {
+                "SourceUserNotFound": "Nie można przekazać punktów, ponieważ nie znaleziono użytkownika, od którego mają zostać przekazane.",
+                "DestUserNotFound": "Nie można przekazać punktów, ponieważ nie znaleziono użytkownika, który ma je otrzymać.",
+                "SameAccounts": "Nie można przekazać punktów na to samo konto.",
+                "UserIsBot": "Nie można przekazać punktów, ponieważ użytkownik jest botem.",
+                "InsufficientAmount": "Użytkownik nie ma wystarczającej liczby punktów do przekazania.",
+                "GuildNotFound": "Nie znaleziono żądanego serwera."
+            }
+        },
+        "Board": {
+            "NoActivity": "Nie zarejestrowano jeszcze żadnych zdarzeń świadczących o aktywności na serwerze.",
+            "Title": "Statystyki aktywności według punktów",
+            "Row": "**{0:N0}.** {1} ({2})",
+            "Counts": {
+                "One": "{0:N0} punkt",
+                "Few": "{0:N0} punkty",
+                "Many": "{0:N0} punktów"
+            }
+        },
+        "Chart": {
+            "Title": {
+                "Guild": {
+                    "Messages": "Punkty serwera z wiadomości za ostatni rok.",
+                    "Reactions": "Punkty serwera z reakcji za ostatni rok.",
+                    "Summary": "Łączne punkty serwera za ostatni rok."
+                },
+                "User": {
+                    "Messages": "Punkty użytkowników z wiadomości za ostatni rok.",
+                    "Reactions": "Punkty użytkowników z reakcji za ostatni rok.",
+                    "Summary": "Łączne punkty użytkowników za ostatni rok."
+                }
+            }
+        },
+        "Image": {
+            "UserNotFound": "Nie znaleziono użytkownika na serwerze.",
+            "NoActivity": "Użytkownik {0} nie ma jeszcze żadnej aktywności.",
+            "IsBot": "Boty nie zbierają punktów, więc nie można ich wyświetlić."
+        }
+    },
+    "Pins": {
+        "UnpinCount": "Wiadomości zostały odpięte.\nŁącznie odpiętych wiadomości: **{0}**"
+    },
+    "Permissions": {
+        "Useless": {
+            "CheckSummary": "Znaleziono zbędnych uprawnień: **{0}**\nLiczba kanałów: **{1}**\nLiczba użytkowników: **{2}**"
+        },
+        "Preconditions": {
+            "DmNotAllowed": "Polecenia w wiadomościach prywatnych są niedozwolone.",
+            "UserCommandsDisabled": "Masz zablokowane wszystkie polecenia.",
+            "ChannelDisabled": "W tym kanale nie możesz używać poleceń."
+        }
+    },
+    "MessageClearSubModule": {
+        "ClearEmoteFromReactions": {
+            "Success": "Reakcje z emotką {0} zostały usunięte."
+        }
+    },
+    "Roles": {
+        "MemberCounts": {
+            "One": "{0:N0} członek",
+            "Few": "{0:N0} członków",
+            "Many": "{0:N0} członków"
+        },
+        "RoleSummaryLine": "{0}, utworzona {1}, {2}, {3}, {4}",
+        "Mentionable": "można oznaczać",
+        "Managed": "zarządzana przez Discorda",
+        "PremiumSubscriberRole": "booster",
+        "GuildSummary": "Liczba ról: {0}\nLiczba użytkowników z rolą: {1}\nLiczba użytkowników bez roli: {2}",
+        "ListTitle": "Lista ról",
+        "DetailTitle": "Szczegóły roli @{0}",
+        "DetailFields": {
+            "CreatedAt": "Utworzono",
+            "Everyone": "Everyone",
+            "Hoisted": "Wyświetlana osobno",
+            "Managed": "Zarządzana przez Discorda",
+            "Mentionable": "Można oznaczać",
+            "MemberCount": "Liczba członków",
+            "BoosterRole": "Rola boostera",
+            "BotUser": "Należy do bota",
+            "Permissions": "Uprawnienia"
+        },
+        "Boolean": {
+            "True": "Tak",
+            "False": "Nie"
+        }
+    },
+    "CooldownEnabled": "Używasz tego polecenia zbyt często. Poczekaj chwilę. Pozostały czas: {0}",
+    "ClickOnCommand": "Przed wysłaniem polecenia z ukośnikiem musisz kliknąć podpowiedź autouzupełniania.",
+    "TypeConverters": {
+        "BooleanInvalidValue": "Podany tekst nie jest prawidłową wartością logiczną. Dozwolone są tylko wartości true lub false.",
+        "DateTimeInvalidFormat": "Podany tekst nie jest prawidłową datą i godziną.",
+        "EmoteInvalidFormat": "Nie udało się znaleźć podanej emotki.",
+        "Message": {
+            "InvalidUri": "Podana wiadomość nie jest ani identyfikatorem, ani linkiem.",
+            "InvalidDiscordUriFormat": "Podany link nie ma prawidłowego formatu linku do wiadomości na Discordzie.",
+            "DmUnsupported": "Linki do prywatnych rozmów nie są obsługiwane. Jeśli chcesz użyć prywatnej rozmowy, wywołaj polecenie w tej rozmowie z identyfikatorem wiadomości.",
+            "InvalidGuildIdentifier": "Podany identyfikator serwera ma nieprawidłowy format.",
+            "GuildNotFound": "Nie znaleziono serwera o podanym identyfikatorze.",
+            "ChannelIdInvalidFormat": "Podany identyfikator kanału ma nieprawidłowy format.",
+            "ChannelNotFound": "Nie znaleziono kanału o podanym identyfikatorze.",
+            "InvalidMessageIdFormat": "Podany identyfikator wiadomości ma nieprawidłowy format.",
+            "UnknownMessage": "Nie znaleziono wiadomości o podanym identyfikatorze."
+        },
+        "UserNotFound": "Nie znaleziono podanego użytkownika `{0}`.",
+        "GuidInvalidValue": "Podany tekst nie jest prawidłową wartością GUID."
+    },
+    "PublicApiClients": {
+        "NotFound": "Nie znaleziono żądanego klienta."
+    },
+    "Jobs": {
+        "NotFound": "Nie udało się znaleźć zadania {0}."
+    },
+    "Invite": {
+        "NotFound": "Nie udało się znaleźć zaproszenia o kodzie {0}."
+    },
+    "Emote": {
+        "List": {
+            "Title": "Statystyki użycia emotek",
+            "NoStatsOfUser": "Dla użytkownika `{0}` nie zarejestrowano jeszcze żadnego użycia emotek.",
+            "NoStats": "Nie zarejestrowano jeszcze żadnego użycia emotek.",
+            "FieldData": "Liczba użyć: **{0}**\nLiczba użytkowników: **{1}**\nPierwsze użycie: **{2}**\nOstatnie użycie: **{3}**"
+        },
+        "Info": {
+            "NotSupported": "Emoji Unicode nie są obsługiwane w tym poleceniu.",
+            "NoActivity": "Dla tej emotki nie zarejestrowano jeszcze żadnej aktywności.",
+            "Row": "**{0}.** {1} ({2})",
+            "UnknownUser": "Nieznany użytkownik",
+            "Embed": {
+                "Title": "Informacje o emotce",
+                "Fields": {
+                    "Name": "Nazwa",
+                    "Animated": "Animowana",
+                    "FirstOccurence": "Pierwsze wystąpienie",
+                    "LastOccurence": "Ostatnie wystąpienie",
+                    "FromLastUse": "Od ostatniego użycia",
+                    "UseCount": "Liczba użyć",
+                    "UsedUsers": "Liczba użytkowników",
+                    "Guild": "Serwer",
+                    "TopTen": "TOP 10",
+                    "Link": "Link"
+                },
+                "Boolean": {
+                    "True": "Tak",
+                    "False": "Nie"
+                }
+            }
+        }
+    },
+    "UserModule": {
+        "CreateWarning": {
+            "Success": "Ostrzeżenie zostało zapisane.",
+            "Notification": {
+                "Title": "Otrzymujesz ostrzeżenie",
+                "Server": "Serwer",
+                "UnknownServer": "Nieznany serwer",
+                "Reason": "Treść ostrzeżenia"
+            }
+        }
+    },
+    "SuggestionModule": {
+        "CreateSuggestion": {
+            "MissingReason": "Musisz podać powód, dla którego ta emotka powinna zostać dodana.",
+            "ReasonTooLong": "Powód jest za długi. Maksymalna długość to 1024 znaki.",
+            "MissingEmoteOrAttachment": "Brakuje emotki lub załącznika.",
+            "BothEmoteAndAttachment": "Możesz zgłosić emotkę albo załącznik, ale nie oba naraz.",
+            "MissingName": "Brakuje nazwy emotki.",
+            "TooMuchSuggestions": "Dzienny limit propozycji to {0}.",
+            "DuplicateSuggestion": "W tym miesiącu ktoś już zgłosił propozycję tej samej emotki.",
+            "Success": "Twoja propozycja została wysłana."
+        },
+        "SuggestionEmbed": {
+            "Title": "Nowa propozycja",
+            "EmoteNameTitle": "Nazwa emotki",
+            "EmoteReasonTitle": "Powód dodania",
+            "ApprovedForVote": {
+                "True": {
+                    "Title": "Zatwierdzono do głosowania",
+                    "At": "Data zatwierdzenia"
+                },
+                "False": {
+                    "Title": "Odrzucono z głosowania",
+                    "At": "Data odrzucenia"
+                }
+            },
+            "VoteKilledTitle": "Głosowanie anulowane",
+            "VoteFinishedTitle": "Głosowanie zakończone",
+            "ApprovedVotes": {
+                "UpVotes": "Głosy za",
+                "DownVotes": "Głosy przeciw"
+            },
+            "VoteStartedAt": "Początek głosowania",
+            "VoteEndAt": "Koniec głosowania",
+            "VoteRunning": "Głosowanie w toku"
+        },
+        "PrivateMessageSuggestionCreated": "Twoja propozycja została wysłana. Teraz decyzja należy do moderatorów.",
+        "VoteReport": {
+            "Title": "Wyniki głosowania"
+        },
+        "VoteEmbed": {
+            "Title": "Głosowanie nad propozycją",
+            "ExpectedEnd": "Przewidywany koniec"
+        },
+        "NoVote": "Nie zatwierdzono żadnej propozycji, nad którą jeszcze nie głosowano.",
+        "VoteStarted": "Głosowanie zostało rozpoczęte. Uruchomione głosowania: {0}."
+    }
+}

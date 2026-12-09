@@ -1,0 +1,637 @@
+{
+    "$schema": "https://gist.github.com/Cenngo/d46a881de24823302f66c3c7e2f7b254",
+    "selfunverify": {
+        "name": "selfunverify",
+        "description": "Tymczasowo odbierz sobie dostęp na serwerze.",
+        "end": {
+            "name": "end",
+            "description": "Data i godzina końca lub czas trwania odebrania dostępu."
+        },
+        "keepables": {
+            "name": "keepables",
+            "description": "Kanały lub role, do których zachowasz dostęp. Oddziel przecinkiem, spacją lub średnikiem."
+        }
+    },
+    "me": {
+        "name": "me",
+        "description": "Informacje o mnie"
+    },
+    "user": {
+        "name": "user",
+        "description": "Zarządzanie użytkownikami",
+        "access": {
+            "name": "access",
+            "description": "Wyświetl listę uprawnień użytkownika.",
+            "user": {
+                "name": "user",
+                "description": "Identyfikacja użytkownika"
+            },
+            "secret": {
+                "name": "secret",
+                "description": "Wyświetlić wynik prywatnie?",
+                "Yes": {
+                    "name": "Tak"
+                },
+                "No": {
+                    "name": "Nie"
+                }
+            }
+        },
+        "info": {
+            "name": "info",
+            "description": "Informacje o użytkowniku",
+            "user": {
+                "name": "user",
+                "description": "Użytkownik, o którym chcesz uzyskać informacje."
+            }
+        },
+        "warning": {
+            "name": "warning",
+            "description": "Zapisz ostrzeżenie dla użytkownika",
+            "user": {
+                "name": "user",
+                "description": "Użytkownik, który otrzymał ostrzeżenie."
+            },
+            "message": {
+                "name": "message",
+                "description": "Treść ostrzeżenia"
+            },
+            "notification": {
+                "name": "notification",
+                "description": "Wyślij użytkownikowi powiadomienie w wiadomości prywatnej."
+            }
+        }
+    },
+    "birthdays": {
+        "name": "birthdays",
+        "description": "Urodziny",
+        "today": {
+            "name": "today",
+            "description": "Sprawdź, kto ma dziś urodziny."
+        },
+        "add": {
+            "name": "add",
+            "description": "Dodaj swoją datę urodzenia.",
+            "when": {
+                "name": "when",
+                "description": "Data twoich urodzin (format: yyyy-mm-dd; jeśli nie chcesz podawać roku, wpisz 0001)."
+            }
+        },
+        "remove": {
+            "name": "remove",
+            "description": "Usuń datę urodzenia."
+        },
+        "have": {
+            "name": "have",
+            "description": "Sprawdź, czy masz zapisane urodziny."
+        }
+    },
+    "bot": {
+        "name": "bot",
+        "description": "Zarządzanie botem",
+        "info": {
+            "name": "info",
+            "description": "Informacje o bocie"
+        },
+        "selfunverify": {
+            "name": "selfunverify",
+            "description": "Konfiguracja selfunverify.",
+            "list-keepables": {
+                "name": "list-keepables",
+                "description": "Lista dostępów, które można zachować przy selfunverify"
+            }
+        }
+    },
+    "channel": {
+        "name": "channel",
+        "description": "Informacje o kanałach",
+        "info": {
+            "name": "info",
+            "description": "Informacje o kanale",
+            "channel": {
+                "name": "channel"
+            },
+            "excludeThreads": {
+                "name": "exclude-threads",
+                "description": "Pominąć wątki w statystykach?",
+                "Hide threads": {
+                    "name": "Pomiń wątki"
+                },
+                "Show threads": {
+                    "name": "Uwzględnij wątki"
+                }
+            }
+        },
+        "board": {
+            "name": "board",
+            "description": "Statystyki najaktywniejszych kanałów na serwerze."
+        }
+    },
+    "duck": {
+        "name": "kachna",
+        "description": "Sprawdź aktualny stan klubu U Kachničky."
+    },
+    "emote": {
+        "name": "emote",
+        "description": "Zarządzanie emotkami",
+        "get": {
+            "name": "get",
+            "description": "Informacje o emotce",
+            "emote": {
+                "name": "emote",
+                "description": "Identyfikacja emotki (ID/nazwa/pełna emotka)"
+            }
+        },
+        "list": {
+            "name": "list",
+            "description": "Lista statystyk emotek",
+            "order": {
+                "name": "order",
+                "description": "Sortuj według",
+                "Number of uses": {
+                    "name": "Liczby użyć"
+                },
+                "Date and time of last use": {
+                    "name": "Daty i godziny ostatniego użycia"
+                }
+            },
+            "sort": {
+                "name": "direction",
+                "description": "Rosnąco/Malejąco",
+                "ascending": {
+                    "name": "Rosnąco"
+                },
+                "descending": {
+                    "name": "Malejąco"
+                }
+            },
+            "user": {
+                "name": "user",
+                "description": "Pokaż statystyki tylko jednego użytkownika"
+            },
+            "animated": {
+                "name": "animated",
+                "description": "Czy pokazać na liście także animowane emotki?",
+                "Show animated emotes": {
+                    "name": "Pokaż animowane emotki"
+                },
+                "Hide animated emotes": {
+                    "name": "Nie pokazuj animowanych emotek"
+                }
+            }
+        }
+    },
+    "guild": {
+        "name": "guild",
+        "description": "Zarządzanie serwerem",
+        "info": {
+            "name": "info",
+            "description": "Informacje o serwerze"
+        }
+    },
+    "solve": {
+        "name": "solve",
+        "description": "Oblicza wyrażenie matematyczne.",
+        "expression": {
+            "name": "expression",
+            "description": "Wyrażenie matematyczne do obliczenia."
+        }
+    },
+    "kasparek": {
+        "name": "kasparek",
+        "description": "Zapyta twoją mamę, jakiego masz ****."
+    },
+    "hi": {
+        "name": "hi",
+        "description": "Przywitaj użytkownika",
+        "base": {
+            "name": "base",
+            "description": "Powiedz botowi, w jakim systemie liczbowym ma cię przywitać.",
+            "Binary": {
+                "name": "Dwójkowy"
+            },
+            "Octal": {
+                "name": "Ósemkowy"
+            },
+            "Hexadecimal": {
+                "name": "Szesnastkowy"
+            }
+        }
+    },
+    "peepolove": {
+        "name": "peepolove",
+        "description": "Generuje obrazek, na którym peepo przytula użytkownika.",
+        "user": {
+            "name": "user",
+            "description": "Użytkownik, który będzie na obrazku. Jeśli go nie podasz, będziesz to ty."
+        }
+    },
+    "peepoangry": {
+        "name": "peepoangry",
+        "description": "Generuje obrazek, na którym zły peepo gapi się na użytkownika.",
+        "user": {
+            "name": "user",
+            "description": "Użytkownik, który będzie na obrazku. Jeśli go nie podasz, będziesz to ty."
+        }
+    },
+    "emojize": {
+        "name": "emojize",
+        "description": "Utwórz wiadomość z emoji na podstawie tekstu.",
+        "message": {
+            "name": "message",
+            "description": "Wiadomość do przekształcenia. Może zawierać emotki."
+        }
+    },
+    "reactjize": {
+        "name": "reactjize",
+        "description": "Przekształć tekst w emoji i dodaj je jako reakcje.",
+        "message": {
+            "name": "message",
+            "description": "Wiadomość do przekształcenia. Może zawierać emotki. Bez powtarzających się emotek/znaków."
+        },
+        "reference": {
+            "name": "reference",
+            "description": "Link do wiadomości, na którą mają zostać dodane reakcje."
+        }
+    },
+    "mock": {
+        "name": "mock",
+        "description": "Przedrzeźnia podaną wiadomość",
+        "message": {
+            "name": "message",
+            "description": "Wiadomość do przedrzeźnienia"
+        }
+    },
+    "permissions": {
+        "name": "permissions",
+        "description": "Zarządzanie uprawnieniami kanałów.",
+        "remove": {
+            "name": "remove",
+            "description": "Usuwanie uprawnień w kanałach.",
+            "all": {
+                "name": "all",
+                "description": "Usuń wszystkie uprawnienia użytkowników z kanału.",
+                "channel": {
+                    "name": "channel",
+                    "description": "Kanał, w którym mają zostać usunięte uprawnienia."
+                },
+                "excluded-users": {
+                    "name": "excluded-users",
+                    "description": "Lista użytkowników do pominięcia."
+                }
+            }
+        },
+        "set": {
+            "name": "set",
+            "description": "Ustawianie uprawnień",
+            "category": {
+                "name": "category",
+                "description": "Ustaw uprawnienia roli dla wszystkich kanałów w kategorii.",
+                "category": {
+                    "name": "category",
+                    "description": "Kategoria"
+                },
+                "role": {
+                    "name": "role",
+                    "description": "Rola"
+                },
+                "view-channel": {
+                    "name": "view",
+                    "description": "Uprawnienie do wyświetlania kanału (ViewChannel)",
+                    "Allow": {
+                        "name": "Zezwól"
+                    },
+                    "Deny": {
+                        "name": "Odmów"
+                    }
+                }
+            }
+        }
+    },
+    "pin": {
+        "name": "pin",
+        "description": "Zarządzanie przypiętymi wiadomościami",
+        "purge": {
+            "name": "purge",
+            "description": "Odpina ostatnie N wiadomości.",
+            "count": {
+                "name": "count",
+                "description": "Liczba wiadomości do odpięcia."
+            },
+            "channel": {
+                "name": "channel",
+                "description": "Kanał, w którym odpiąć wiadomości. Jeśli go nie podasz, użyty zostanie bieżący kanał."
+            }
+        }
+    },
+    "remind": {
+        "name": "remind",
+        "description": "Przypomnienie na określony termin",
+        "create": {
+            "name": "create",
+            "description": "Utwórz przypomnienie na określony termin.",
+            "who": {
+                "name": "recipient",
+                "description": "Użytkownik, który ma otrzymać przypomnienie"
+            },
+            "when": {
+                "name": "when",
+                "description": "Data i godzina przypomnienia, w przyszłości. (1h/1d/1w/... lub 2023-02-16T00:00:00)"
+            },
+            "message": {
+                "name": "message",
+                "description": "Wiadomość, która zostanie wysłana użytkownikowi."
+            },
+            "secret": {
+                "name": "secret",
+                "description": "Nikt nie powinien wiedzieć o utworzeniu przypomnienia.",
+                "Yes": {
+                    "name": "Tak"
+                },
+                "No": {
+                    "name": "Nie"
+                }
+            }
+        },
+        "cancel": {
+            "name": "cancel",
+            "description": "Anuluj przypomnienie przed czasem.",
+            "ident": {
+                "name": "identification",
+                "description": "Identyfikator przypomnienia"
+            },
+            "notify": {
+                "name": "notify",
+                "description": "Czy powiadomić docelowego użytkownika przed czasem.",
+                "Yes": {
+                    "name": "Tak"
+                },
+                "No": {
+                    "name": "Nie"
+                }
+            }
+        },
+        "list": {
+            "name": "list",
+            "description": "Lista aktualnie oczekujących przypomnień."
+        }
+    },
+    "search": {
+        "name": "search",
+        "description": "Wyszukiwanie",
+        "list": {
+            "name": "list",
+            "description": "Aktualne wyszukiwania.",
+            "channel": {
+                "name": "channel",
+                "description": "Kanał, w którym chcesz coś znaleźć."
+            },
+            "substring": {
+                "name": "substring",
+                "description": "Szukany fragment tekstu"
+            }
+        },
+        "create": {
+            "name": "create",
+            "description": "Utwórz nowe wyszukiwanie.",
+            "message": {
+                "name": "message",
+                "description": "Wiadomość"
+            },
+            "valid-to": {
+                "name": "valid-to",
+                "description": "Opcjonalna data i godzina wygaśnięcia."
+            }
+        },
+        "remove": {
+            "name": "remove",
+            "description": "Usuwa wyszukiwanie",
+            "ident": {
+                "name": "identification",
+                "description": "Identyfikator wyszukiwania"
+            }
+        }
+    },
+    "points": {
+        "name": "points",
+        "description": "Punkty",
+        "where": {
+            "name": "where",
+            "description": "Sprawdź aktualny stan punktów użytkownika.",
+            "user": {
+                "name": "user",
+                "description": "Użytkownik, którego punkty chcesz sprawdzić. Jeśli go nie podasz, wyświetlą się twoje."
+            }
+        },
+        "chart": {
+            "name": "chart",
+            "description": "Utwórz wykres historii punktów.",
+            "type": {
+                "name": "type",
+                "description": "Typ wykresu",
+                "UserChart": {
+                    "name": "Wykres punktów użytkowników"
+                },
+                "GuildChart": {
+                    "name": "Wykres punktów bieżącego serwera"
+                }
+            },
+            "filter": {
+                "name": "filter",
+                "description": "Wyświetlane wykresy",
+                "Messages": {
+                    "name": "Pokaż wykres punktów tylko z wiadomości."
+                },
+                "Reactions": {
+                    "name": "Pokaż wykres punktów tylko z reakcji."
+                },
+                "Summary": {
+                    "name": "Pokaż wykres łącznych punktów."
+                },
+                "All": {
+                    "name": "Pokaż wszystkie wykresy"
+                }
+            },
+            "users": {
+                "name": "users",
+                "description": "Wzmianki użytkowników. Działa tylko z wykresem punktów użytkowników."
+            }
+        },
+        "board": {
+            "name": "board",
+            "description": "Ranking TOP 10 najaktywniejszych użytkowników.",
+            "over-all-time": {
+                "name": "over-all-time",
+                "description": "Wyświetl statystyki TOP 10 łącznie z wygasłymi punktami.",
+                "True": {
+                    "name": "Tak"
+                },
+                "False": {
+                    "name": "Nie"
+                }
+            }
+        }
+    },
+    "message": {
+        "name": "message",
+        "description": "Zarządzanie wiadomościami",
+        "clear": {
+            "name": "clear",
+            "description": "Usuwanie zawartości wiadomości",
+            "react": {
+                "name": "react",
+                "description": "Usuń emotkę z reakcji na wiadomości."
+            }
+        }
+    },
+    "role": {
+        "name": "role",
+        "description": "Zarządzanie rolami",
+        "list": {
+            "name": "list",
+            "description": "Lista ról na serwerze",
+            "sort-by": {
+                "name": "sort",
+                "description": "Jak posortować role?",
+                "Members": {
+                    "name": "Członkowie"
+                },
+                "Position": {
+                    "name": "Pozycja"
+                }
+            }
+        },
+        "get": {
+            "name": "get",
+            "description": "Szczegółowe informacje o roli",
+            "role": {
+                "name": "role",
+                "description": "Żądana rola"
+            }
+        }
+    },
+    "admin": {
+        "name": "admin",
+        "description": "Polecenia administracyjne",
+        "clean_messages": {
+            "name": "clean_messages",
+            "description": "Usuwa wiadomości z kanału aż do podanego ID (bez niego) lub ostatnie N wiadomości.",
+            "criterium": {
+                "name": "criterium",
+                "description": "Liczba wiadomości, ID wiadomości lub link do wiadomości w kanale."
+            },
+            "channel": {
+                "name": "channel",
+                "description": "Kanał, z którego usunąć wiadomości. Jeśli go nie podasz, użyty zostanie bieżący kanał."
+            }
+        },
+        "send": {
+            "name": "send",
+            "description": "Wyślij wiadomość do kanału jako bot.",
+            "channel": {
+                "name": "channel",
+                "description": "Kanał, do którego wysłać wiadomość."
+            },
+            "content": {
+                "name": "content",
+                "description": "Treść tekstowa wiadomości."
+            },
+            "reference": {
+                "name": "reference",
+                "description": "Link do wiadomości, do której ma się odnosić ta wiadomość."
+            },
+            "attachment": {
+                "name": "attachment",
+                "description": "Załącznik"
+            }
+        }
+    },
+    "unverify": {
+        "name": "unverify",
+        "description": "Tymczasowe odebranie dostępu na serwerze.",
+        "list": {
+            "name": "list",
+            "description": "Lista członków z odebranym dostępem."
+        },
+        "update": {
+            "name": "update",
+            "description": "Zaktualizuj datę i godzinę końca odebrania dostępu.",
+            "user": {
+                "name": "user",
+                "description": "Użytkownik z odebranym dostępem."
+            },
+            "new-end": {
+                "name": "new-end",
+                "description": "Data i godzina nowego końca."
+            },
+            "reason": {
+                "name": "reason",
+                "description": "Opcjonalny powód zmiany czasu."
+            }
+        },
+        "remove": {
+            "name": "remove",
+            "description": "Przywróć użytkownikowi dostęp przed czasem",
+            "user": {
+                "name": "user",
+                "description": "Użytkownik, któremu ma zostać przywrócony dostęp."
+            }
+        },
+        "set": {
+            "name": "set",
+            "description": "Tymczasowo odbierz dostęp.",
+            "end": {
+                "name": "end",
+                "description": "Data i godzina przywrócenia dostępu. (1h/1d/1w/... lub 2023-02-16T00:00:00)"
+            },
+            "reason": {
+                "name": "reason",
+                "description": "Powód odebrania dostępu."
+            },
+            "users": {
+                "name": "users",
+                "description": "Lista użytkowników"
+            }
+        },
+        "fun": {
+            "name": "fun",
+            "description": "Udawane tymczasowe odebranie dostępu.",
+            "end": {
+                "name": "end",
+                "description": "Data i godzina przywrócenia dostępu. (1h/1d/1w/... lub 2023-02-16T00:00:00)"
+            },
+            "reason": {
+                "name": "reason",
+                "description": "Powód odebrania dostępu."
+            },
+            "users": {
+                "name": "users",
+                "description": "Lista użytkowników"
+            }
+        }
+    },
+    "emote-suggestions": {
+        "name": "emote-suggestions",
+        "description": "Propozycje emotek",
+        "create": {
+            "name": "create",
+            "description": "Zaproponuj dodanie nowej emotki.",
+            "reason": {
+                "name": "reason",
+                "description": "Powód, dla którego emotka powinna zostać dodana."
+            },
+            "emoteName": {
+                "name": "name",
+                "description": "Nazwa proponowanej emotki. Niewymagana, jeśli proponujesz istniejącą emotkę."
+            },
+            "emote": {
+                "name": "emote",
+                "description": "Emotka, którą proponujesz. Nie można łączyć z załącznikiem."
+            },
+            "attachment": {
+                "name": "attachment",
+                "description": "Załącznik, który ma posłużyć jako emotka. Nie można łączyć z emotką."
+            }
+        }
+    }
+}

@@ -14,12 +14,15 @@ public class EditMessageEventHandler(
     ILoggerFactory loggerFactory,
     LocalizationManager localizationManager,
     IDiscordClient discordClient,
-    IMessageBus rabbitPublisher
-) : MessageEventHandlerBase<DiscordEditMessagePayload>(loggerFactory, discordClient, localizationManager, rabbitPublisher)
+    IMessageBus rabbitPublisher,
+    GrillBotDatabaseBuilder databaseBuilder
+) : MessageEventHandlerBase<DiscordEditMessagePayload>(loggerFactory, discordClient, localizationManager, rabbitPublisher, databaseBuilder)
 {
     public async Task HandleAsync(DiscordEditMessagePayload message, CancellationToken cancellationToken)
     {
         await DiscordClient.WaitOnConnectedState(cancellationToken);
+
+        await FillRecipientLocaleAsync(message, message.GuildId, message.ChannelId, cancellationToken);
 
         var channel = await GetChannelAsync(message.GuildId, message.ChannelId, cancellationToken);
         var embed = await CreateEmbedAsync(message, cancellationToken);

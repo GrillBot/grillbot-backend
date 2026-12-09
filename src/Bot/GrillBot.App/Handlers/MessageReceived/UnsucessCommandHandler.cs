@@ -2,6 +2,7 @@
 using GrillBot.Common.Extensions.Discord;
 using GrillBot.Common.Managers.Events.Contracts;
 using GrillBot.Common.Managers.Localization;
+using GrillBot.Core.Localization;
 using GrillBot.Core.Services.Common.Executor;
 using RubbergodService;
 using GrillBot.Contracts.Rubbergod.Help;
@@ -98,6 +99,6 @@ public class UnsucessCommandHandler : IMessageReceivedEvent
     {
         using var repository = DatabaseBuilder.CreateRepository();
         var userEntity = await repository.User.FindUserAsync(user, true);
-        return userEntity?.Language ?? TextsManager.DefaultLocale;
+        return Locales.Normalize(userEntity?.Language);
     }
 }

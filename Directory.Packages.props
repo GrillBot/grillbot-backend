@@ -97,6 +97,9 @@
         -->
         <PackageVersion Include="AutoMapper" Version="14.0.0" />
         <PackageVersion Include="Humanizer.Core.cs" Version="3.0.10" />
+        <PackageVersion Include="Humanizer.Core.pl" Version="3.0.10" />
+        <PackageVersion Include="Humanizer.Core.ru" Version="3.0.10" />
+        <PackageVersion Include="Humanizer.Core.uk" Version="3.0.10" />
         <PackageVersion Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
         <!-- Quartz 4 folded hosting/DI into the main package; Quartz.Extensions.Hosting 4.x is empty. -->
         <PackageVersion Include="Quartz" Version="4.9.2" />

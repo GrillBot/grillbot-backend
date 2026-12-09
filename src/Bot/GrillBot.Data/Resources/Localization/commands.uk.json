@@ -1,0 +1,637 @@
+{
+    "$schema": "https://gist.github.com/Cenngo/d46a881de24823302f66c3c7e2f7b254",
+    "selfunverify": {
+        "name": "selfunverify",
+        "description": "Тимчасово забери собі доступ на сервері.",
+        "end": {
+            "name": "end",
+            "description": "Дата й час завершення або тривалість позбавлення доступу."
+        },
+        "keepables": {
+            "name": "keepables",
+            "description": "Канали чи ролі, до яких лишиться доступ. Розділяй комою, пробілом або крапкою з комою."
+        }
+    },
+    "me": {
+        "name": "me",
+        "description": "Інформація про мене"
+    },
+    "user": {
+        "name": "user",
+        "description": "Керування користувачами",
+        "access": {
+            "name": "access",
+            "description": "Показати список дозволів користувача.",
+            "user": {
+                "name": "user",
+                "description": "Ідентифікація користувача"
+            },
+            "secret": {
+                "name": "secret",
+                "description": "Показати результат приватно?",
+                "Yes": {
+                    "name": "Так"
+                },
+                "No": {
+                    "name": "Ні"
+                }
+            }
+        },
+        "info": {
+            "name": "info",
+            "description": "Інформація про користувача",
+            "user": {
+                "name": "user",
+                "description": "Користувач, про якого хочеш дізнатися інформацію."
+            }
+        },
+        "warning": {
+            "name": "warning",
+            "description": "Записати попередження користувачу",
+            "user": {
+                "name": "user",
+                "description": "Користувач, який отримав попередження."
+            },
+            "message": {
+                "name": "message",
+                "description": "Текст попередження"
+            },
+            "notification": {
+                "name": "notification",
+                "description": "Надіслати користувачу сповіщення в особисті повідомлення."
+            }
+        }
+    },
+    "birthdays": {
+        "name": "birthdays",
+        "description": "Дні народження",
+        "today": {
+            "name": "today",
+            "description": "Дізнатися, у кого сьогодні день народження."
+        },
+        "add": {
+            "name": "add",
+            "description": "Додати свою дату народження.",
+            "when": {
+                "name": "when",
+                "description": "Дата твого народження (формат: yyyy-mm-dd; щоб не вказувати рік, введи 0001)."
+            }
+        },
+        "remove": {
+            "name": "remove",
+            "description": "Видалити дату народження."
+        },
+        "have": {
+            "name": "have",
+            "description": "Перевірити, чи збережено мій день народження."
+        }
+    },
+    "bot": {
+        "name": "bot",
+        "description": "Керування ботом",
+        "info": {
+            "name": "info",
+            "description": "Інформація про бота"
+        },
+        "selfunverify": {
+            "name": "selfunverify",
+            "description": "Налаштування selfunverify.",
+            "list-keepables": {
+                "name": "list-keepables",
+                "description": "Список доступів, які можна залишити під час selfunverify"
+            }
+        }
+    },
+    "channel": {
+        "name": "channel",
+        "description": "Інформація про канали",
+        "info": {
+            "name": "info",
+            "description": "Інформація про канал",
+            "channel": {
+                "name": "channel"
+            },
+            "excludeThreads": {
+                "name": "exclude-threads",
+                "description": "Виключити гілки зі статистики?",
+                "Hide threads": {
+                    "name": "Виключити гілки"
+                },
+                "Show threads": {
+                    "name": "Включити гілки"
+                }
+            }
+        },
+        "board": {
+            "name": "board",
+            "description": "Статистика найактивніших каналів на сервері."
+        }
+    },
+    "duck": {
+        "name": "kachna",
+        "description": "Дізнатися поточний стан клубу U Kachničky."
+    },
+    "emote": {
+        "name": "emote",
+        "description": "Керування емодзі",
+        "get": {
+            "name": "get",
+            "description": "Інформація про емодзі",
+            "emote": {
+                "name": "emote",
+                "description": "Ідентифікація емодзі (ID/назва/повне емодзі)"
+            }
+        },
+        "list": {
+            "name": "list",
+            "description": "Статистика емодзі",
+            "order": {
+                "name": "order",
+                "description": "Сортувати за",
+                "Number of uses": {
+                    "name": "Кількістю використань"
+                },
+                "Date and time of last use": {
+                    "name": "Датою й часом останнього використання"
+                }
+            },
+            "sort": {
+                "name": "direction",
+                "description": "За зростанням/За спаданням",
+                "ascending": {
+                    "name": "За зростанням"
+                },
+                "descending": {
+                    "name": "За спаданням"
+                }
+            },
+            "user": {
+                "name": "user",
+                "description": "Показати статистику лише одного користувача"
+            },
+            "animated": {
+                "name": "animated",
+                "description": "Показувати в списку й анімовані емодзі?",
+                "Show animated emotes": {
+                    "name": "Показувати анімовані емодзі"
+                },
+                "Hide animated emotes": {
+                    "name": "Не показувати анімовані емодзі"
+                }
+            }
+        }
+    },
+    "guild": {
+        "name": "guild",
+        "description": "Керування сервером",
+        "info": {
+            "name": "info",
+            "description": "Інформація про сервер"
+        }
+    },
+    "solve": {
+        "name": "solve",
+        "description": "Обчислює математичний вираз.",
+        "expression": {
+            "name": "expression",
+            "description": "Математичний вираз для обчислення."
+        }
+    },
+    "kasparek": {
+        "name": "kasparek",
+        "description": "Спитає твою маму, який у тебе ****."
+    },
+    "hi": {
+        "name": "hi",
+        "description": "Привітати користувача",
+        "base": {
+            "name": "base",
+            "description": "Скажи боту, у якій системі числення тебе привітати.",
+            "Binary": {
+                "name": "Двійкова"
+            },
+            "Octal": {
+                "name": "Вісімкова"
+            },
+            "Hexadecimal": {
+                "name": "Шістнадцяткова"
+            }
+        }
+    },
+    "peepolove": {
+        "name": "peepolove",
+        "description": "Генерує зображення, де peepo обіймає користувача.",
+        "user": {
+            "name": "user",
+            "description": "Користувач, який буде на зображенні. Якщо не вкажеш, там будеш ти."
+        }
+    },
+    "peepoangry": {
+        "name": "peepoangry",
+        "description": "Генерує зображення, де сердитий peepo витріщається на користувача.",
+        "user": {
+            "name": "user",
+            "description": "Користувач, який буде на зображенні. Якщо не вкажеш, там будеш ти."
+        }
+    },
+    "emojize": {
+        "name": "emojize",
+        "description": "Створити повідомлення з емодзі на основі тексту.",
+        "message": {
+            "name": "message",
+            "description": "Повідомлення для перетворення. Може містити емодзі."
+        }
+    },
+    "reactjize": {
+        "name": "reactjize",
+        "description": "Перетворити текст на емодзі й додати як реакції.",
+        "message": {
+            "name": "message",
+            "description": "Повідомлення для перетворення. Може містити емодзі. Без повторів емодзі/символів."
+        },
+        "reference": {
+            "name": "reference",
+            "description": "Посилання на повідомлення, до якого треба додати реакції."
+        }
+    },
+    "mock": {
+        "name": "mock",
+        "description": "Передражнює вказане повідомлення",
+        "message": {
+            "name": "message",
+            "description": "Повідомлення, яке треба передражнити"
+        }
+    },
+    "permissions": {
+        "name": "permissions",
+        "description": "Керування дозволами каналів.",
+        "remove": {
+            "name": "remove",
+            "description": "Видалення дозволів у каналах.",
+            "all": {
+                "name": "all",
+                "description": "Видалити всі дозволи користувачів із каналу.",
+                "channel": {
+                    "name": "channel",
+                    "description": "Канал, у якому треба видалити дозволи."
+                },
+                "excluded-users": {
+                    "name": "excluded-users",
+                    "description": "Список користувачів, яких слід пропустити."
+                }
+            }
+        },
+        "set": {
+            "name": "set",
+            "description": "Налаштування дозволів",
+            "category": {
+                "name": "category",
+                "description": "Налаштувати дозволи ролі для всіх каналів у категорії.",
+                "category": {
+                    "name": "category",
+                    "description": "Категорія"
+                },
+                "role": {
+                    "name": "role",
+                    "description": "Роль"
+                },
+                "view-channel": {
+                    "name": "view",
+                    "description": "Дозвіл на перегляд каналу (ViewChannel)",
+                    "Allow": {
+                        "name": "Дозволити"
+                    },
+                    "Deny": {
+                        "name": "Заборонити"
+                    }
+                }
+            }
+        }
+    },
+    "pin": {
+        "name": "pin",
+        "description": "Керування закріпленими повідомленнями",
+        "purge": {
+            "name": "purge",
+            "description": "Відкріплює останні N повідомлень.",
+            "count": {
+                "name": "count",
+                "description": "Кількість повідомлень для відкріплення."
+            },
+            "channel": {
+                "name": "channel",
+                "description": "Канал, у якому відкріпити повідомлення. Без нього буде використано поточний канал."
+            }
+        }
+    },
+    "remind": {
+        "name": "remind",
+        "description": "Нагадування на певну дату",
+        "create": {
+            "name": "create",
+            "description": "Створити нагадування на певну дату.",
+            "who": {
+                "name": "recipient",
+                "description": "Користувач, який хоче отримати нагадування"
+            },
+            "when": {
+                "name": "when",
+                "description": "Дата й час нагадування в майбутньому. (1h/1d/1w/... або 2023-02-16T00:00:00)"
+            },
+            "message": {
+                "name": "message",
+                "description": "Повідомлення, яке буде надіслано користувачу."
+            },
+            "secret": {
+                "name": "secret",
+                "description": "Ніхто не повинен знати про створення нагадування.",
+                "Yes": {
+                    "name": "Так"
+                },
+                "No": {
+                    "name": "Ні"
+                }
+            }
+        },
+        "cancel": {
+            "name": "cancel",
+            "description": "Достроково скасувати нагадування.",
+            "ident": {
+                "name": "identification",
+                "description": "Ідентифікатор нагадування"
+            },
+            "notify": {
+                "name": "notify",
+                "description": "Чи сповістити цільового користувача достроково.",
+                "Yes": {
+                    "name": "Так"
+                },
+                "No": {
+                    "name": "Ні"
+                }
+            }
+        },
+        "list": {
+            "name": "list",
+            "description": "Список нагадувань, що зараз очікують."
+        }
+    },
+    "search": {
+        "name": "search",
+        "description": "Пошук",
+        "list": {
+            "name": "list",
+            "description": "Поточні пошуки.",
+            "channel": {
+                "name": "channel",
+                "description": "Канал, у якому хочеш щось знайти."
+            },
+            "substring": {
+                "name": "substring",
+                "description": "Пошуковий фрагмент тексту"
+            }
+        },
+        "create": {
+            "name": "create",
+            "description": "Створити новий пошук.",
+            "message": {
+                "name": "message",
+                "description": "Повідомлення"
+            },
+            "valid-to": {
+                "name": "valid-to",
+                "description": "Необов’язкові дата й час закінчення дії."
+            }
+        },
+        "remove": {
+            "name": "remove",
+            "description": "Видаляє пошук",
+            "ident": {
+                "name": "identification",
+                "description": "Ідентифікатор пошуку"
+            }
+        }
+    },
+    "points": {
+        "name": "points",
+        "description": "Бали",
+        "where": {
+            "name": "where",
+            "description": "Дізнатися поточний стан балів користувача.",
+            "user": {
+                "name": "user",
+                "description": "Користувач, чиї бали хочеш переглянути. Якщо не вкажеш, буде показано твої."
+            }
+        },
+        "chart": {
+            "name": "chart",
+            "description": "Створити графік історії балів.",
+            "type": {
+                "name": "type",
+                "description": "Тип графіка",
+                "UserChart": {
+                    "name": "Графік балів користувачів"
+                },
+                "GuildChart": {
+                    "name": "Графік балів поточного сервера"
+                }
+            },
+            "filter": {
+                "name": "filter",
+                "description": "Показувані графіки",
+                "Messages": {
+                    "name": "Показати графік балів лише за повідомлення."
+                },
+                "Reactions": {
+                    "name": "Показати графік балів лише за реакції."
+                },
+                "Summary": {
+                    "name": "Показати графік сумарних балів."
+                },
+                "All": {
+                    "name": "Показати всі графіки"
+                }
+            },
+            "users": {
+                "name": "users",
+                "description": "Згадки користувачів. Працює лише з графіком балів користувачів."
+            }
+        },
+        "board": {
+            "name": "board",
+            "description": "Таблиця лідерів: ТОП-10 найактивніших користувачів.",
+            "over-all-time": {
+                "name": "over-all-time",
+                "description": "Показати ТОП-10 з урахуванням балів, що втратили чинність.",
+                "True": {
+                    "name": "Так"
+                },
+                "False": {
+                    "name": "Ні"
+                }
+            }
+        }
+    },
+    "message": {
+        "name": "message",
+        "description": "Керування повідомленнями",
+        "clear": {
+            "name": "clear",
+            "description": "Видалення вмісту повідомлень",
+            "react": {
+                "name": "react",
+                "description": "Видалити емодзі з реакцій на повідомлення."
+            }
+        }
+    },
+    "role": {
+        "name": "role",
+        "description": "Керування ролями",
+        "list": {
+            "name": "list",
+            "description": "Список ролей на сервері",
+            "sort-by": {
+                "name": "sort",
+                "description": "Як відсортувати ролі?",
+                "Members": {
+                    "name": "Учасники"
+                },
+                "Position": {
+                    "name": "Позиція"
+                }
+            }
+        },
+        "get": {
+            "name": "get",
+            "description": "Докладна інформація про роль",
+            "role": {
+                "name": "role",
+                "description": "Потрібна роль"
+            }
+        }
+    },
+    "admin": {
+        "name": "admin",
+        "description": "Адміністративні команди",
+        "clean_messages": {
+            "name": "clean_messages",
+            "description": "Видаляє повідомлення з каналу до вказаного ID (не включно) або останні N повідомлень.",
+            "criterium": {
+                "name": "criterium",
+                "description": "Кількість повідомлень, ID повідомлення або посилання на повідомлення в каналі."
+            },
+            "channel": {
+                "name": "channel",
+                "description": "Канал, у якому видалити повідомлення. Без нього буде використано поточний канал."
+            }
+        },
+        "send": {
+            "name": "send",
+            "description": "Надіслати повідомлення в канал від імені бота.",
+            "channel": {
+                "name": "channel",
+                "description": "Канал, у який надіслати повідомлення."
+            },
+            "content": {
+                "name": "content",
+                "description": "Текстовий вміст повідомлення."
+            },
+            "reference": {
+                "name": "reference",
+                "description": "Посилання на повідомлення, на яке має посилатися це повідомлення."
+            },
+            "attachment": {
+                "name": "attachment",
+                "description": "Вкладення"
+            }
+        }
+    },
+    "unverify": {
+        "name": "unverify",
+        "description": "Тимчасове позбавлення доступу на сервері.",
+        "list": {
+            "name": "list",
+            "description": "Список учасників, позбавлених доступу."
+        },
+        "update": {
+            "name": "update",
+            "description": "Оновити дату й час завершення позбавлення доступу.",
+            "user": {
+                "name": "user",
+                "description": "Користувач, позбавлений доступу."
+            },
+            "new-end": {
+                "name": "new-end",
+                "description": "Дата й час нового завершення."
+            },
+            "reason": {
+                "name": "reason",
+                "description": "Необов’язкова причина зміни часу."
+            }
+        },
+        "remove": {
+            "name": "remove",
+            "description": "Достроково повернути користувачу доступ",
+            "user": {
+                "name": "user",
+                "description": "Користувач, якому треба повернути доступ."
+            }
+        },
+        "set": {
+            "name": "set",
+            "description": "Тимчасово позбавити доступу.",
+            "end": {
+                "name": "end",
+                "description": "Дата й час відновлення доступу. (1h/1d/1w/... або 2023-02-16T00:00:00)"
+            },
+            "reason": {
+                "name": "reason",
+                "description": "Причина позбавлення доступу."
+            },
+            "users": {
+                "name": "users",
+                "description": "Список користувачів"
+            }
+        },
+        "fun": {
+            "name": "fun",
+            "description": "Жартівливе тимчасове позбавлення доступу.",
+            "end": {
+                "name": "end",
+                "description": "Дата й час відновлення доступу. (1h/1d/1w/... або 2023-02-16T00:00:00)"
+            },
+            "reason": {
+                "name": "reason",
+                "description": "Причина позбавлення доступу."
+            },
+            "users": {
+                "name": "users",
+                "description": "Список користувачів"
+            }
+        }
+    },
+    "emote-suggestions": {
+        "name": "emote-suggestions",
+        "description": "Пропозиції емодзі",
+        "create": {
+            "name": "create",
+            "description": "Запропонувати додати нове емодзі.",
+            "reason": {
+                "name": "reason",
+                "description": "Причина, чому слід додати емодзі."
+            },
+            "emoteName": {
+                "name": "name",
+                "description": "Назва запропонованого емодзі. Не потрібна, якщо пропонуєш наявне емодзі."
+            },
+            "emote": {
+                "name": "emote",
+                "description": "Емодзі, яке пропонуєш. Не можна поєднувати з вкладенням."
+            },
+            "attachment": {
+                "name": "attachment",
+                "description": "Вкладення, яке буде використано як емодзі. Не можна поєднувати з емодзі."
+            }
+        }
+    }
+}

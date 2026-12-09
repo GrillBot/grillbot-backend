@@ -2,6 +2,7 @@ using Discord.Interactions;
 using GrillBot.App.Actions;
 using GrillBot.App.Managers.Auth;
 using GrillBot.Common.Managers.Localization;
+using GrillBot.Core.Localization;
 using GrillBot.Common.Models;
 using GrillBot.Core.Infrastructure.Auth;
 using GrillBot.Core.Managers.Performance;
@@ -23,13 +24,7 @@ public abstract class InteractionsModuleBase : InteractionModuleBase<SocketInter
     protected CancellationToken CancellationToken => _cancellationToken?.Token ?? CancellationToken.None;
 
     protected string Locale
-    {
-        get
-        {
-            var locale = Context?.Interaction?.UserLocale ?? "";
-            return TextsManager.IsSupportedLocale(locale) ? locale : TextsManager.DefaultLocale;
-        }
-    }
+        => Locales.Normalize(Context?.Interaction?.UserLocale);
 
     private GrillBotDatabaseBuilder DatabaseBuilder { get; }
     private ICounterManager CounterManager { get; }
@@ -175,16 +170,6 @@ public abstract class InteractionsModuleBase : InteractionModuleBase<SocketInter
 
         await InitializeCommandAsync(command);
         command.Command.Init(Context, CancellationToken);
-
-        return command;
-    }
-
-    [Obsolete("Use GetActionAsCommandAsync<TAction>() instead.")]
-    protected ScopedCommand<TAction> GetActionAsCommand<TAction>() where TAction : ApiAction
-    {
-        var command = new ScopedCommand<TAction>(ServiceProvider.CreateScope());
-        command.Command.UpdateContext(Locale, Context.User);
-        command.Command.SetCancellationToken(CancellationToken);
 
         return command;
     }

@@ -1,4 +1,4 @@
-﻿using GrillBot.Common.Managers.Localization;
+﻿using GrillBot.Core.Localization;
 
 namespace GrillBot.App.Actions;
 
@@ -11,13 +11,7 @@ public abstract class CommandAction
     protected CancellationToken CancellationToken { get; private set; }
 
     protected string Locale
-    {
-        get
-        {
-            var locale = Context.Interaction?.UserLocale ?? "";
-            return TextsManager.IsSupportedLocale(locale) ? locale : TextsManager.DefaultLocale;
-        }
-    }
+        => Locales.Normalize(Context.Interaction?.UserLocale);
 
     public void Init(IInteractionContext context, CancellationToken cancellationToken = default)
     {

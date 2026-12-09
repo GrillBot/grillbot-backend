@@ -41,8 +41,8 @@
             "MemberCount": "Member count",
             "MemberCountValue": {
                 "One": "{0:N0} member",
-                "TwoToFour": "{0:N0} members",
-                "FiveAndMore": "{0:N0} members"
+                "Few": "{0:N0} members",
+                "Many": "{0:N0} members"
             },
             "NewsChannelTitle": "News feed information",
             "VoiceChannelTitle": "Voice channel information",
@@ -54,8 +54,8 @@
             "OtherChannelTitle:": "Unknown channel type information ({0})",
             "PermsCountValue": {
                 "One": "{0:N0} permission",
-                "TwoToFour": "{0:N0} permissions",
-                "FiveAndMore": "{0:N0} permissions"
+                "Few": "{0:N0} permissions",
+                "Many": "{0:N0} permissions"
             },
             "PermsCount": "User: {0}\nRole: {1}",
             "PermsCountTitle": "Permissions count",
@@ -63,25 +63,25 @@
             "TagsCount": "Count of tags",
             "TagsCountValue": {
                 "One": "{0:N0} tag",
-                "TwoToFour": "{0:N0} tags",
-                "FiveAndMore": "{0:N0} tags"
+                "Few": "{0:N0} tags",
+                "Many": "{0:N0} tags"
             },
             "ThreadCount": "Count of threads",
             "PublicThreadCountValue": {
                 "One": "{0:N0} public thread",
-                "TwoToFour": "{0:N0} public threads",
-                "FiveAndMore": "{0:N0} public threads"
+                "Few": "{0:N0} public threads",
+                "Many": "{0:N0} public threads"
             },
             "PrivateThreadCountValue": {
                 "One": "{0:N0} private thread",
-                "TwoToFour": "{0:N0} private threads",
-                "FiveAndMore": "{0:N0} private threads"
+                "Few": "{0:N0} private threads",
+                "Many": "{0:N0} private threads"
             },
             "MessageCount": "Count of messages",
             "MessageCountValue": {
                 "One": "{0:N0} message",
-                "TwoToFour": "{0:N0} messages",
-                "FiveAndMore": "{0:N0} messages"
+                "Few": "{0:N0} messages",
+                "Many": "{0:N0} messages"
             },
             "FirstMessage": "First message",
             "LastMessage": "Last message",
@@ -100,8 +100,8 @@
             "NoActivity": "No channel activity has been recorded so far.",
             "Counts": {
                 "One": "{0:N0} message",
-                "TwoToFour": "{0:N0} messages",
-                "FiveAndMore": "{0:N0} messages"
+                "Few": "{0:N0} messages",
+                "Many": "{0:N0} messages"
             },
             "Row": "**{0}.** #{1} ({2})",
             "Title": "Channel activity statistics"
@@ -126,7 +126,7 @@
     "DuckModule": {
         "GetDuckInfo": {
             "CannotGetState": "Couldn't determine the club state. Try again later or look in {0}",
-            "DuckName": "U Kachni�ky",
+            "DuckName": "U Kachničky",
             "Closed": "Kachna is closed.",
             "NextAll": "It will open again (in the free-for-everyone access mode) {0}.",
             "NextBar": "next bar w/ beer",
@@ -246,8 +246,8 @@
                 "MinimalTimeTemplate": "The reminder date and time must be later than {0}.",
                 "MinimalTime": {
                     "One": "{0:N0} minute",
-                    "TwoToFour": "{0:N0} minutes",
-                    "FiveAndMore": "{0:N0} minutes"
+                    "Few": "{0:N0} minutes",
+                    "Many": "{0:N0} minutes"
                 },
                 "MessageRequired": "The reminder text is required.",
                 "MaxLengthExceeded": "The reminder text can have only 1024 characters."
@@ -496,8 +496,8 @@
             "Row": "**{0:N0}.** {1} ({2})",
             "Counts": {
                 "One": "{0:N0} point",
-                "TwoToFour": "{0:N0} points",
-                "FiveAndMore": "{0:N0} points"
+                "Few": "{0:N0} points",
+                "Many": "{0:N0} points"
             }
         },
         "Chart": {
@@ -541,8 +541,8 @@
     "Roles": {
         "MemberCounts": {
             "One": "{0:N0} member",
-            "TwoToFour": "{0:N0} members",
-            "FiveAndMore": "{0:N0} members"
+            "Few": "{0:N0} members",
+            "Many": "{0:N0} members"
         },
         "RoleSummaryLine": "{0}, created at {1}, {2}, {3}, {4}",
         "Mentionable": "mentionable",
@@ -631,7 +631,13 @@
     },
     "UserModule": {
         "CreateWarning": {
-            "Success": "The warning was successfully written."
+            "Success": "The warning was successfully written.",
+            "Notification": {
+                "Title": "You have received a warning",
+                "Server": "Server",
+                "UnknownServer": "Unknown server",
+                "Reason": "Reason"
+            }
         }
     },
     "SuggestionModule": {
@@ -677,7 +683,7 @@
             "Title": "Suggestion Vote",
             "ExpectedEnd": "Expected End"
         },
-        "NoVote": "No proposal that hasn�t been voted on has been approved.",
+        "NoVote": "No proposal that hasn’t been voted on has been approved.",
         "VoteStarted": "Voting has started. Voting launched: {0}."
     }
 }

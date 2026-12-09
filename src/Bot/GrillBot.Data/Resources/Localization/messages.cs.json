@@ -41,8 +41,8 @@
             "MemberCount": "Počet členů",
             "MemberCountValue": {
                 "One": "{0:N0} člen",
-                "TwoToFour": "{0:N0} členové",
-                "FiveAndMore": "{0:N0} členů"
+                "Few": "{0:N0} členové",
+                "Many": "{0:N0} členů"
             },
             "NewsChannelTitle": "Informace o kanálu s novinkami",
             "VoiceChannelTitle": "Informace o hlasovém kanálu",
@@ -54,8 +54,8 @@
             "OtherChannelTitle:": "Informace o neznámém typu kanálu ({0})",
             "PermsCountValue": {
                 "One": "{0:N0} oprávnění",
-                "TwoToFour": "{0:N0} oprávnění",
-                "FiveAndMore": "{0:N0} oprávnění"
+                "Few": "{0:N0} oprávnění",
+                "Many": "{0:N0} oprávnění"
             },
             "PermsCount": "Uživatelské: {0}\nRole: {1}",
             "PermsCountTitle": "Počet oprávnění",
@@ -63,25 +63,25 @@
             "TagsCount": "Počet tagů",
             "TagsCountValue": {
                 "One": "{0:N0} tag",
-                "TwoToFour": "{0:N0} tagy",
-                "FiveAndMore": "{0:N0} tagů"
+                "Few": "{0:N0} tagy",
+                "Many": "{0:N0} tagů"
             },
             "ThreadCount": "Počet vláken",
             "PublicThreadCountValue": {
                 "One": "{0:N0} veřejné vlákno",
-                "TwoToFour": "{0:N0} veřejná vlákna",
-                "FiveAndMore": "{0:N0} veřejných vláken"
+                "Few": "{0:N0} veřejná vlákna",
+                "Many": "{0:N0} veřejných vláken"
             },
             "PrivateThreadCountValue": {
                 "One": "{0:N0} soukromé vlákno",
-                "TwoToFour": "{0:N0} soukromá vlákna",
-                "FiveAndMore": "{0:N0} soukromých vláken"
+                "Few": "{0:N0} soukromá vlákna",
+                "Many": "{0:N0} soukromých vláken"
             },
             "MessageCount": "Počet zpráv",
             "MessageCountValue": {
                 "One": "{0:N0} zpráva",
-                "TwoToFour": "{0:N0} zprávy",
-                "FiveAndMore": "{0:N0} zpráv"
+                "Few": "{0:N0} zprávy",
+                "Many": "{0:N0} zpráv"
             },
             "FirstMessage": "První zpráva",
             "LastMessage": "Poslední zpráva",
@@ -100,8 +100,8 @@
             "NoActivity": "Doteď nebyla zaznamenána žádná aktivita v kanálech.",
             "Counts": {
                 "One": "{0:N0} zpráva",
-                "TwoToFour": "{0:N0} zprávy",
-                "FiveAndMore": "{0:N0} zpráv"
+                "Few": "{0:N0} zprávy",
+                "Many": "{0:N0} zpráv"
             },
             "Row": "**{0}.** #{1} ({2})",
             "Title": "Statistika aktivity v kanálech"
@@ -246,8 +246,8 @@
                 "MinimalTimeTemplate": "Datum a čas upozornění musí být později než {0}",
                 "MinimalTime": {
                     "One": "{0:N0} minuta",
-                    "TwoToFour": "{0:N0} minuty",
-                    "FiveAndMore": "{0:N0} minut"
+                    "Few": "{0:N0} minuty",
+                    "Many": "{0:N0} minut"
                 },
                 "MessageRequired": "Text upozornění je povinný.",
                 "MaxLengthExceeded": "Zpráva může být dlouhá maximálně 1024 znaků."
@@ -496,8 +496,8 @@
             "Row": "**{0:N0}.** {1} ({2})",
             "Counts": {
                 "One": "{0:N0} bod",
-                "TwoToFour": "{0:N0} body",
-                "FiveAndMore": "{0:N0} bodů"
+                "Few": "{0:N0} body",
+                "Many": "{0:N0} bodů"
             }
         },
         "Chart": {
@@ -541,8 +541,8 @@
     "Roles": {
         "MemberCounts": {
             "One": "{0:N0} člen",
-            "TwoToFour": "{0:N0} členové",
-            "FiveAndMore": "{0:N0} členů"
+            "Few": "{0:N0} členové",
+            "Many": "{0:N0} členů"
         },
         "RoleSummaryLine": "{0}, vytvořeno {1}, {2}, {3}, {4}",
         "Mentionable": "tagovatelná",
@@ -631,7 +631,13 @@
     },
     "UserModule": {
         "CreateWarning": {
-            "Success": "Varování bylo úspěšně zapsáno."
+            "Success": "Varování bylo úspěšně zapsáno.",
+            "Notification": {
+                "Title": "Obdržel jsi upozornění",
+                "Server": "Server",
+                "UnknownServer": "Neznámý server",
+                "Reason": "Obsah varování"
+            }
         }
     },
     "SuggestionModule": {

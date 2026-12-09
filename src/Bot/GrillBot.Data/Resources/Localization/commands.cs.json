@@ -242,7 +242,7 @@
             "description": "Zpráva k převodu. Může obsahovat emoty."
         }
     },
-    "rectjize": {
+    "reactjize": {
         "name": "reactjize",
         "description": "Převod textu do emoji a nastavení jako reakce.",
         "message": {
@@ -275,8 +275,8 @@
                     "name": "kanal",
                     "description": "Kanál ve kterém se mají smazat oprávnění."
                 },
-                "excludedUsers": {
-                    "name": "excludedUsers",
+                "excluded-users": {
+                    "name": "vynechat-uzivatele",
                     "description": "Seznam uživatelů, kteří se mají z procesu vynechat."
                 }
             }
@@ -494,12 +494,10 @@
                 "name": "razeni",
                 "description": "Jakým způsobem mají role seřadit?",
                 "Members": {
-                    "name": "Členové",
-                    "description": "Podle počtu členů"
+                    "name": "Členové"
                 },
                 "Position": {
-                    "name": "Pozice",
-                    "description": "Podle pozice v hierarchii"
+                    "name": "Pozice"
                 }
             }
         },

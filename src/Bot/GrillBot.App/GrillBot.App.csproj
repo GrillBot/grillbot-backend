@@ -20,6 +20,9 @@
     <ItemGroup>
         <PackageReference Include="AspNetCore.HealthChecks.NpgSql" />
         <PackageReference Include="Humanizer.Core.cs" />
+        <PackageReference Include="Humanizer.Core.pl" />
+        <PackageReference Include="Humanizer.Core.ru" />
+        <PackageReference Include="Humanizer.Core.uk" />
         <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
             <PrivateAssets>all</PrivateAssets>

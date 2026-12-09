@@ -3,7 +3,7 @@ using GrillBot.App.Managers;
 using GrillBot.Common.Extensions;
 using GrillBot.Common.Extensions.AuditLog;
 using GrillBot.Common.Extensions.Discord;
-using GrillBot.Common.Managers.Localization;
+using GrillBot.Core.Localization;
 using GrillBot.Common.Models;
 using GrillBot.Core.Infrastructure.Auth;
 using Microsoft.AspNetCore.Http;
@@ -51,10 +51,10 @@ public class RequestFilter(
 
         if (context.HttpContext.Request.Headers.TryGetValue("Language", out var value))
         {
-            if (!TextsManager.IsSupportedLocale(value.ToString()))
+            if (!Locales.IsSupported(value.ToString()))
                 throw new ValidationException(new ValidationResult("Unsupported language header value.", ["Language"]), null, value);
 
-            _apiRequestContext.Language = TextsManager.FixLocale(value.ToString());
+            _apiRequestContext.Language = Locales.Normalize(value.ToString());
         }
 
         _apiRequestContext.LogRequest.Language = _apiRequestContext.Language;

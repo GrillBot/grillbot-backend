@@ -32,11 +32,12 @@ public class MemberWarningEventHandler(
 
     private async Task SendNotificationToUserAsync(WarningInfraction item)
     {
+        const string prefix = "UserModule/CreateWarning/Notification/";
         var guild = await _discordManager.GetGuildAsync(item.GuildId);
 
         var embed = new DiscordMessageEmbed(
             null,
-            "Obdržel jsi upozornění",
+            prefix + "Title",
             null,
             null,
             Color.Red.RawValue,
@@ -44,14 +45,18 @@ public class MemberWarningEventHandler(
             null,
             null,
             [
-                new DiscordMessageEmbedField("Server", guild?.Name ?? "Neznámý server", true),
-                new DiscordMessageEmbedField("Obsah varování", item.Reason, false)
+                new DiscordMessageEmbedField(prefix + "Server", guild?.Name ?? prefix + "UnknownServer", true),
+                new DiscordMessageEmbedField(prefix + "Reason", item.Reason, false)
             ],
             null,
             true
         );
 
+        // No locale here: this service doesn't know the user's language, so the bot fills in
+        // the recipient's stored language when it delivers the direct message.
         var message = new DiscordSendMessagePayload(null, item.UserId, null, [], "UserManagement", null, null, embed);
+        message.WithLocalization();
+
         await Publisher.PublishAsync(message);
     }
 }

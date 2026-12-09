@@ -1,5 +1,5 @@
 ﻿using GrillBot.Common.Extensions.AuditLog;
-using GrillBot.Common.Managers.Localization;
+using GrillBot.Core.Localization;
 using GrillBot.Common.Models;
 using GrillBot.Core.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -37,7 +37,7 @@ public abstract class ApiAction : Core.Infrastructure.Actions.ApiActionBase
     /// </summary>
     public void UpdateContext(string language, IUser loggedUser)
     {
-        ApiContext.Language = TextsManager.FixLocale(language);
+        ApiContext.Language = Locales.Normalize(language);
         ApiContext.LoggedUser = loggedUser;
         IsApiRequest = false;
     }

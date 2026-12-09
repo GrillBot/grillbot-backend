@@ -1,118 +1,240 @@
-import os
-import pathlib
+"""Static checks for the bot's localization files.
+
+Every JSON file under DATA_DIR named <group>.<locale>.json belongs to <group>
+(e.g. messages.cs.json, commands.en-US.json). For each group this checks that:
+
+- the group has exactly the locales in EXPECTED_LOCALES,
+- every file has the same set of keys,
+- every key uses the same {n} placeholder indexes in every locale,
+- no value is an empty string,
+- and, for the commands group only, that names, descriptions and choice labels
+  fit Discord's limits for slash-command metadata.
+
+Every failure is printed on its own line; the script exits 1 if there were any.
+Run it from the repository root: python3 build/check-texts.py
+"""
+
 import json
+import os
+import re
+import sys
 
-data_dir = "src/Bot/GrillBot.Data/Resources"
+DATA_DIR = "src/Bot/GrillBot.Data/Resources"
+
+# Must match Locales.Supported in src/Core/GrillBot.Core/Localization/Locales.cs.
+EXPECTED_LOCALES = ["cs", "en-US", "en-GB", "pl", "uk", "ru"]
+
+# The group holding Discord slash-command metadata (JsonLocalizationManager format).
+COMMANDS_GROUP = "commands"
+
+# Keys under these prefixes may be empty on purpose. GuildHelper.GetFeatures
+# (src/Bot/GrillBot.Common/Helpers/GuildHelper.cs) drops empty texts, so an
+# empty value hides that guild feature from the /guild info output.
+ALLOWED_EMPTY_PREFIXES = {"messages": ["GuildModule/GetInfo/Features/"]}
+
+PLACEHOLDER_RE = re.compile(r"\{(\d+)(?:[:,][^}]*)?\}")
+
+COMMAND_NAME_MAX = 32
+DESCRIPTION_MAX = 100
+CHOICE_NAME_MAX = 100
+
+failures: list[str] = []
 
 
-def get_json_files() -> list:
+def fail(message: str) -> None:
+    failures.append(message)
+
+
+def get_json_files() -> list[str]:
     result = []
-    for root, _, filenames in os.walk(data_dir):
-        for file in filter(lambda x: pathlib.Path(x).suffix == ".json", filenames):
-            result.append(os.path.join(root.replace("\\", "/"), file))
-    return result
+    for root, _, filenames in os.walk(DATA_DIR):
+        for filename in filenames:
+            if filename.endswith(".json"):
+                result.append(os.path.join(root, filename).replace("\\", "/"))
+    return sorted(result)
 
 
-def group_files(files: list) -> dict:
-    result = {}
-    for file in files:
-        filename_parts = os.path.basename(file).split(".")
-        if len(filename_parts) < 3:
+def group_files(files: list[str]) -> dict[str, dict[str, str]]:
+    """Returns {group: {locale: path}} for every <group>.<locale>.json file."""
+    result: dict[str, dict[str, str]] = {}
+    for path in files:
+        parts = os.path.basename(path).split(".")
+        if len(parts) < 3:
             continue
-        if filename_parts[0] not in result:
-            result[filename_parts[0]] = []
-        result[filename_parts[0]].append(file)
+        group, locale = parts[0], ".".join(parts[1:-1])
+        locales = result.setdefault(group, {})
+        if locale in locales:
+            fail(f"{path}: duplicate {group} file for locale {locale} (also {locales[locale]})")
+            continue
+        locales[locale] = path
     return result
 
 
-def get_and_check_json(filename: str) -> dict:
-    print(f"Reading file {os.path.basename(filename)}")
-    with open(filename, encoding="utf-8") as json_file:
-        return json.loads(json_file.read().encode().decode("utf-8-sig"))
+def load_json(path: str):
+    try:
+        with open(path, encoding="utf-8-sig") as json_file:
+            return json.load(json_file)
+    except (OSError, ValueError) as e:
+        fail(f"{path}: cannot read JSON: {e}")
+        return None
 
 
-def read_json_keys(json: dict, id: str = "") -> list:
-    result = []
-
-    for item in json:
-        next_id = f"{id}/{item}"
-        if type(json[item]) == dict:
-            result += read_json_keys(json[item], next_id)
-        else:
-            result.append(next_id)
-
-    return result
-
-
-def flattern(json: dict, id: str = "") -> dict:
+def flatten(node: dict, prefix: str = "") -> dict:
+    """Flattens nested objects into {"A/B/C": value}."""
     result = {}
-    for item in json:
-        next_id = f"{id}/{item}"
-        if type(json[item]) == dict:
-            result.update(flattern(json[item], next_id))
+    for key, value in node.items():
+        path = f"{prefix}/{key}" if prefix else key
+        if isinstance(value, dict):
+            result.update(flatten(value, path))
         else:
-            result[next_id] = json[item]
+            result[path] = value
     return result
 
 
-def cross_check_keys(
-    first_json_filename: str,
-    first_json: dict,
-    second_json_filename: str,
-    second_json: dict,
-):
-    print(
-        f"Cross-checking file structure of files {first_json_filename} and {second_json_filename}"
-    )
+def placeholders(value) -> frozenset:
+    if not isinstance(value, str):
+        return frozenset()
+    return frozenset(int(match) for match in PLACEHOLDER_RE.findall(value))
 
-    def raise_err(val: str, swapped: bool):
-        file1 = second_json_filename if swapped else first_json_filename
-        file2 = first_json_filename if swapped else second_json_filename
-        raise ValueError(
-            f'Key "{val}" was found in {file1}, but wasn\'t found in {file2}'
-        )
 
-    for val in first_json:
-        if val not in second_json:
-            raise_err(val, False)
-    for val in second_json:
-        if val not in first_json:
-            raise_err(val, True)
+def format_placeholders(indexes: frozenset) -> str:
+    return "{" + ", ".join(str(i) for i in sorted(indexes)) + "}" if indexes else "none"
 
-def check_group(group: str, files: list):
-    print(f"Checking group {group} (Files: {len(files)})")
-    json_files = list(
-        map(lambda x: {"filename": x, "content": get_and_check_json(x)}, files)
-    )
-    checked_groups = []
-    for file in json_files:
-        first_value_data = flattern(file)
-        first_filename = os.path.basename(file["filename"])
 
-        for another_file in json_files:
-            key1 = f'{file["filename"]}-{another_file["filename"]}'
-            key2 = f'{another_file["filename"]}-{file["filename"]}'
-            second_value_data = flattern(another_file)
-            second_filename = os.path.basename(another_file["filename"])
+def check_locale_set(group: str, locales: dict[str, str]) -> None:
+    for locale in EXPECTED_LOCALES:
+        if locale not in locales:
+            fail(f"{DATA_DIR}: missing {group}.{locale}.json")
+    for locale, path in sorted(locales.items()):
+        if locale not in EXPECTED_LOCALES:
+            fail(f"{path}: unexpected locale {locale} (not in EXPECTED_LOCALES)")
 
-            if (
-                file["filename"] == another_file["filename"]
-                or key1 in checked_groups
-                or key2 in checked_groups
-            ):
+
+def check_key_parity(flat: dict[str, dict]) -> None:
+    all_keys = sorted(set().union(*(data.keys() for data in flat.values())))
+    for key in all_keys:
+        present = [path for path, data in flat.items() if key in data]
+        for path, data in flat.items():
+            if key not in data:
+                others = ", ".join(os.path.basename(p) for p in present)
+                fail(f'{path}: missing key "{key}" (present in {others})')
+
+
+def check_placeholders(flat: dict[str, dict], reference: str) -> None:
+    """Compares every locale's placeholders against the reference file's."""
+    for key, value in sorted(flat[reference].items()):
+        expected = placeholders(value)
+        for path, data in flat.items():
+            if path == reference or key not in data:
                 continue
-            cross_check_keys(
-                first_filename, first_value_data, second_filename, second_value_data
-            )
-            checked_groups.append(key1)
-            checked_groups.append(key2)
+            actual = placeholders(data[key])
+            if actual != expected:
+                fail(
+                    f'{path}: key "{key}" has placeholders {format_placeholders(actual)}, '
+                    f"{os.path.basename(reference)} has {format_placeholders(expected)}"
+                )
 
 
-try:
-    files = get_json_files()
-    grouped = group_files(files)
-    for group in grouped:
-        check_group(group, grouped[group])
-except Exception as e:
-    print(e)
-    exit(1)
+def check_empty_values(group: str, flat: dict[str, dict]) -> None:
+    allowed = tuple(ALLOWED_EMPTY_PREFIXES.get(group, []))
+    for path, data in flat.items():
+        for key, value in sorted(data.items()):
+            if isinstance(value, str) and not value.strip() and not key.startswith(allowed):
+                fail(f'{path}: key "{key}" is empty')
+
+
+def check_discord_limits(path: str, node: dict, key_path: str = "") -> None:
+    """Walks the command tree. A node with name + description is a command or
+    option; a node with only name is a choice."""
+    for key, child in node.items():
+        if not key_path and key == "$schema":
+            continue
+        if not isinstance(child, dict):
+            continue
+        child_path = f"{key_path}/{key}" if key_path else key
+        name = child.get("name")
+        if isinstance(name, str):
+            if "description" in child:
+                check_command_name(path, child_path, name)
+                check_length(path, child_path, "description", child["description"], DESCRIPTION_MAX)
+            else:
+                check_length(path, child_path, "choice name", name, CHOICE_NAME_MAX)
+        check_discord_limits(path, child, child_path)
+
+
+def check_command_name(path: str, key_path: str, name: str) -> None:
+    where = f'{path}: key "{key_path}/name"'
+    if not 1 <= len(name) <= COMMAND_NAME_MAX:
+        fail(f'{where} "{name}" has {len(name)} characters, Discord allows 1-{COMMAND_NAME_MAX}')
+    if name != name.lower():
+        fail(f'{where} "{name}" must be lowercase')
+    invalid = sorted({c for c in name if not (c.isalnum() or c in "-_")})
+    if invalid:
+        shown = " ".join(repr(c) for c in invalid)
+        fail(f'{where} "{name}" contains characters Discord rejects: {shown}')
+
+
+def check_length(path: str, key_path: str, what: str, value, maximum: int) -> None:
+    field = "name" if what == "choice name" else what
+    where = f'{path}: key "{key_path}/{field}"'
+    if not isinstance(value, str):
+        fail(f"{where} must be a string")
+    elif not 1 <= len(value) <= maximum:
+        fail(f"{where} ({what}) has {len(value)} characters, Discord allows 1-{maximum}")
+
+
+def check_group(group: str, locales: dict[str, str]) -> None:
+    print(f"Checking group {group} ({len(locales)} files: {', '.join(sorted(locales))})")
+    check_locale_set(group, locales)
+
+    contents = {}
+    for locale, path in sorted(locales.items()):
+        content = load_json(path)
+        if content is None:
+            continue
+        if not isinstance(content, dict):
+            fail(f"{path}: top level must be a JSON object")
+            continue
+        contents[path] = content
+
+    if not contents:
+        return
+
+    flat = {path: flatten(content) for path, content in contents.items()}
+    check_key_parity(flat)
+
+    reference = locales.get("en-US")
+    if reference not in flat:
+        reference = next(iter(flat))
+    check_placeholders(flat, reference)
+    check_empty_values(group, flat)
+
+    if group == COMMANDS_GROUP:
+        for path, content in contents.items():
+            check_discord_limits(path, content)
+
+
+def main() -> int:
+    # Texts are Czech, Polish, Ukrainian, Russian: never crash on a narrow console.
+    sys.stdout.reconfigure(errors="backslashreplace")
+    if not os.path.isdir(DATA_DIR):
+        print(f"{DATA_DIR} not found; run this script from the repository root.")
+        return 1
+
+    groups = group_files(get_json_files())
+    for group in sorted(groups):
+        check_group(group, groups[group])
+
+    if failures:
+        print()
+        for message in failures:
+            print(message)
+        print(f"\n{len(failures)} localization check failure(s).")
+        return 1
+
+    print("All localization checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
