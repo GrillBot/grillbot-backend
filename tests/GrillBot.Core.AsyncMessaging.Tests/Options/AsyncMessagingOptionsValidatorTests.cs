@@ -11,8 +11,7 @@ public class AsyncMessagingOptionsValidatorTests
     private static AsyncMessagingOptions ValidOptions() => new()
     {
         QueueName = Queues.PointsService,
-        ListenerCount = 1,
-        MaximumParallelMessages = 1,
+        Lanes = 1,
         DefaultExecutionTimeout = TimeSpan.FromHours(4),
         DeadLetterQueueExpiration = TimeSpan.FromDays(14),
         RetryCooldowns = [TimeSpan.FromSeconds(1)]
@@ -58,17 +57,30 @@ public class AsyncMessagingOptionsValidatorTests
     }
 
     [TestMethod]
-    [DataRow(0)]
-    [DataRow(-1)]
-    public void NonPositiveListenerCountFails(int listenerCount)
+    [DataRow(1)]
+    [DataRow(3)]
+    [DataRow(9)]
+    public void SupportedLaneCountIsAccepted(int lanes)
     {
-        Assert.IsTrue(Validate(o => o.ListenerCount = listenerCount).Failed);
+        Assert.IsTrue(Validate(o => o.Lanes = lanes).Succeeded);
     }
 
     [TestMethod]
-    public void NonPositiveMaximumParallelMessagesFails()
+    [DataRow(0)]
+    [DataRow(-1)]
+    [DataRow(2)]
+    [DataRow(11)]
+    public void UnsupportedLaneCountFails(int lanes)
     {
-        Assert.IsTrue(Validate(o => o.MaximumParallelMessages = 0).Failed);
+        Assert.IsTrue(Validate(o => o.Lanes = lanes).Failed);
+    }
+
+    [TestMethod]
+    public void PrefetchLowerThanLaneCountFails()
+    {
+        Assert.IsTrue(Validate(o => o.PrefetchCount = 0).Failed);
+        Assert.IsTrue(Validate(o => (o.Lanes, o.PrefetchCount) = (5, 4)).Failed);
+        Assert.IsTrue(Validate(o => (o.Lanes, o.PrefetchCount) = (5, 5)).Succeeded);
     }
 
     [TestMethod]
@@ -96,7 +108,7 @@ public class AsyncMessagingOptionsValidatorTests
         var result = Validate(o =>
         {
             o.QueueName = "";
-            o.ListenerCount = 0;
+            o.Lanes = 0;
             o.RetryCooldowns = [];
         });
 

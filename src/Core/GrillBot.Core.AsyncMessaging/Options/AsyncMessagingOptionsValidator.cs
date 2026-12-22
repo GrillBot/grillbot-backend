@@ -27,11 +27,11 @@ public class AsyncMessagingOptionsValidator : IValidateOptions<AsyncMessagingOpt
             );
         }
 
-        if (options.ListenerCount < 1)
-            failures.Add($"\"AsyncMessaging:ListenerCount\" is {options.ListenerCount}; at least one listener is required to consume the queue.");
+        if (options.Lanes is not (1 or 3 or 5 or 7 or 9))
+            failures.Add($"\"AsyncMessaging:Lanes\" is {options.Lanes}; it must be 1, 3, 5, 7 or 9.");
 
-        if (options.MaximumParallelMessages < 1)
-            failures.Add($"\"AsyncMessaging:MaximumParallelMessages\" is {options.MaximumParallelMessages}; it must be at least 1.");
+        if (options.PrefetchCount < options.Lanes)
+            failures.Add($"\"AsyncMessaging:PrefetchCount\" is {options.PrefetchCount}; it must be at least the number of lanes ({options.Lanes}).");
 
         if (options.DefaultExecutionTimeout <= TimeSpan.Zero)
             failures.Add($"\"AsyncMessaging:DefaultExecutionTimeout\" is {options.DefaultExecutionTimeout}; it must be a positive duration.");

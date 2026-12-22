@@ -68,6 +68,20 @@ event in `GrillBot.Contracts` has a route. Message records are named `*Payload`,
 `*Message`, `*Command` (asks one service to do something) or `*Event` (reports
 that something happened); the test recognizes all four suffixes.
 
+Every route also names a **group** (`MessageGroup`): messages of one queue with the same
+group key are never handled at the same time, and they keep their order (except that a
+restart can return a few waiting messages in a different order). Different keys may run in
+parallel once the application has more than one lane (`AsyncMessaging:Lanes`: 1, 3, 5,
+7 or 9). The default everywhere is one lane, so one message at a time, and Development always
+uses one. Choose the group by the data the handler changes:
+
+- `MessageGroup.Serial` — one by one with everything else marked like this in the queue. Use
+  it when in doubt.
+- `MessageGroup.SerialAs("name")` — a separate one-by-one line, for work that shares nothing
+  with the rest of the queue.
+- `MessageGroup.By<T>(o => $"user/{o.UserId}")` — one by one per user, channel or record. Two
+  types that change the same data must produce the same key. A `null` key means no limit.
+
 New messages use the command/event pattern explicitly. A **command** is an
 imperative request with exactly one owning consumer (`SetBirthdayCommand` → UserManagementService)
 and lives in the bounded context's `Commands/` folder. An **event** is a past-tense fact
@@ -327,7 +341,7 @@ Services take `ConnectionStrings:Default`, the `RabbitMQ:*` block and, where
 applicable, `Redis:Endpoint`/`Redis:Password` and `Services:<Name>:Api`.
 
 Broker credentials stay in `RabbitMQ:*`. The Wolverine tuning lives next to it in
-the `AsyncMessaging` block of each `appsettings.json` — queue name, listener count,
+the `AsyncMessaging` block of each `appsettings.json` — queue name, number of lanes,
 retry cooldowns, dead-letter expiration. `AsyncMessaging:QueueName` must equal the
 application's key in `docker/deployables.json`; startup fails fast if it does not
 (checked both while Wolverine is configured and by the startup validation above,

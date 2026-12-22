@@ -1,3 +1,4 @@
+using GrillBot.Contracts.AuditLog.Enums;
 using GrillBot.Contracts.Bot.Events.Messages;
 using GrillBot.Contracts.Emote.Events.Guild;
 using GrillBot.Contracts.Emote.Events.Suggestions;
@@ -30,143 +31,427 @@ namespace GrillBot.Core.AsyncMessaging.Topology;
 /// Both publishing and bindings are applied everywhere: any application may send any
 /// message, and applications start in no particular order. Listening is separate - an
 /// application consumes only its own queue.
+///
+/// Every route also says which messages must not run at the same time (<see cref="MessageGroup"/>).
+/// The group follows from the data the handler reads and writes, so check it again when a handler
+/// starts to touch something else.
 /// </summary>
 public static class MessageTopology
 {
     public static readonly IReadOnlyList<MessageRoute> Routes =
     [
         // Audit log
-        new(typeof(AuditLogEvents.DeleteAuditLogRecordsCommand), AuditLogEvents.MessagingConstants.Exchange,
-            AuditLogEvents.MessagingConstants.RoutingKeys.BulkDelete, Queues.AuditLogService),
-        new(typeof(AuditLogEvents.StartAuditLogArchivationCommand), AuditLogEvents.MessagingConstants.Exchange,
-            AuditLogEvents.MessagingConstants.RoutingKeys.StartArchivation, Queues.AuditLogService),
+        new(
+            MessageType: typeof(AuditLogEvents.DeleteAuditLogRecordsCommand),
+            Exchange: AuditLogEvents.MessagingConstants.Exchange,
+            RoutingKey: AuditLogEvents.MessagingConstants.RoutingKeys.BulkDelete,
+            Queue: Queues.AuditLogService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(AuditLogEvents.StartAuditLogArchivationCommand),
+            Exchange: AuditLogEvents.MessagingConstants.Exchange,
+            RoutingKey: AuditLogEvents.MessagingConstants.RoutingKeys.StartArchivation,
+            Queue: Queues.AuditLogService,
+            Group: MessageGroup.Serial
+        ),
         // The bot enriches the archive with its own data and owns the blob storage it is stored to.
-        new(typeof(AuditLogEvents.AuditLogArchiveDataPreparedEvent), AuditLogEvents.MessagingConstants.Exchange,
-            AuditLogEvents.MessagingConstants.RoutingKeys.ArchiveDataPrepared, Queues.Bot),
-        new(typeof(AuditLogCreate.CreateItemsMessage), AuditLogEvents.MessagingConstants.Exchange,
-            AuditLogEvents.MessagingConstants.RoutingKeys.CreateItems, Queues.AuditLogService),
-        new(typeof(AuditLogRecalculation.RecalculationPayload), AuditLogEvents.MessagingConstants.Exchange,
-            AuditLogEvents.MessagingConstants.RoutingKeys.UserRecalculation, Queues.AuditLogService),
+        new(
+            MessageType: typeof(AuditLogEvents.AuditLogArchiveDataPreparedEvent),
+            Exchange: AuditLogEvents.MessagingConstants.Exchange,
+            RoutingKey: AuditLogEvents.MessagingConstants.RoutingKeys.ArchiveDataPrepared,
+            Queue: Queues.Bot,
+            Group: MessageGroup.SerialAs("audit-log-archive")
+        ),
+        new(
+            MessageType: typeof(AuditLogCreate.CreateItemsMessage),
+            Exchange: AuditLogEvents.MessagingConstants.Exchange,
+            RoutingKey: AuditLogEvents.MessagingConstants.RoutingKeys.CreateItems,
+            Queue: Queues.AuditLogService,
+            Group: MessageGroup.By<AuditLogCreate.CreateItemsMessage>(GetAuditLogItemsKey)
+        ),
+        new(
+            MessageType: typeof(AuditLogRecalculation.RecalculationPayload),
+            Exchange: AuditLogEvents.MessagingConstants.Exchange,
+            RoutingKey: AuditLogEvents.MessagingConstants.RoutingKeys.UserRecalculation,
+            Queue: Queues.AuditLogService,
+            Group: MessageGroup.Serial
+        ),
         // Owned by the audit log context, but the blob storage it deletes from lives in the bot.
-        new(typeof(AuditLogEvents.FileDeletePayload), AuditLogEvents.MessagingConstants.Exchange,
-            AuditLogEvents.MessagingConstants.RoutingKeys.FileDelete, Queues.Bot),
+        new(
+            MessageType: typeof(AuditLogEvents.FileDeletePayload),
+            Exchange: AuditLogEvents.MessagingConstants.Exchange,
+            RoutingKey: AuditLogEvents.MessagingConstants.RoutingKeys.FileDelete,
+            Queue: Queues.Bot,
+            Group: MessageGroup.SerialAs("file-delete")
+        ),
 
         // Bot
-        new(typeof(BotErrors.ErrorNotificationPayload), BotMessaging.Exchange,
-            BotMessaging.RoutingKeys.ErrorNotification, Queues.Bot),
-        new(typeof(CreatedDiscordMessagePayload), BotMessaging.Exchange,
-            BotMessaging.RoutingKeys.CreatedMessage, Queues.Bot),
-        new(typeof(DiscordEditMessagePayload), BotMessaging.Exchange,
-            BotMessaging.RoutingKeys.EditMessage, Queues.Bot),
-        new(typeof(DiscordSendMessagePayload), BotMessaging.Exchange,
-            BotMessaging.RoutingKeys.SendMessage, Queues.Bot),
+        new(
+            MessageType: typeof(BotErrors.ErrorNotificationPayload),
+            Exchange: BotMessaging.Exchange,
+            RoutingKey: BotMessaging.RoutingKeys.ErrorNotification,
+            Queue: Queues.Bot,
+            Group: MessageGroup.SerialAs("error-notification")
+        ),
+        new(
+            MessageType: typeof(CreatedDiscordMessagePayload),
+            Exchange: BotMessaging.Exchange,
+            RoutingKey: BotMessaging.RoutingKeys.CreatedMessage,
+            Queue: Queues.Bot,
+            Group: MessageGroup.SerialAs("created-message")
+        ),
+        new(
+            MessageType: typeof(DiscordEditMessagePayload),
+            Exchange: BotMessaging.Exchange,
+            RoutingKey: BotMessaging.RoutingKeys.EditMessage,
+            Queue: Queues.Bot,
+            Group: MessageGroup.By<DiscordEditMessagePayload>(o => $"channel/{o.ChannelId}")
+        ),
+        new(
+            MessageType: typeof(DiscordSendMessagePayload),
+            Exchange: BotMessaging.Exchange,
+            RoutingKey: BotMessaging.RoutingKeys.SendMessage,
+            Queue: Queues.Bot,
+            Group: MessageGroup.By<DiscordSendMessagePayload>(o => $"channel/{o.ChannelId}")
+        ),
 
         // Emote
-        new(typeof(EmoteEvents.EmoteEventPayload), EmoteEvents.MessagingConstants.Exchange,
-            EmoteEvents.MessagingConstants.RoutingKeys.EmoteEvent, Queues.EmoteService),
-        new(typeof(EmoteEvents.SynchronizeEmotesPayload), EmoteEvents.MessagingConstants.Exchange,
-            EmoteEvents.MessagingConstants.RoutingKeys.Synchronization, Queues.EmoteService),
-        new(typeof(GuildChannelDeletedPayload), EmoteEvents.MessagingConstants.Exchange,
-            EmoteEvents.MessagingConstants.RoutingKeys.GuildChannelDeleted, Queues.EmoteService),
-        new(typeof(EmoteSuggestionApprovalChangePayload), EmoteEvents.MessagingConstants.Exchange,
-            EmoteEvents.MessagingConstants.RoutingKeys.SuggestionApprovalChange, Queues.EmoteService),
-        new(typeof(EmoteSuggestionCancelVotePayload), EmoteEvents.MessagingConstants.Exchange,
-            EmoteEvents.MessagingConstants.RoutingKeys.SuggestionCancelVote, Queues.EmoteService),
-        new(typeof(EmoteSuggestionMessageCreatedPayload), EmoteEvents.MessagingConstants.Exchange,
-            EmoteEvents.MessagingConstants.RoutingKeys.SuggestionMessageCreated, Queues.EmoteService),
-        new(typeof(EmoteSuggestionMessageDeletedPayload), EmoteEvents.MessagingConstants.Exchange,
-            EmoteEvents.MessagingConstants.RoutingKeys.SuggestionMessageDeleted, Queues.EmoteService),
-        new(typeof(EmoteSuggestionRequestPayload), EmoteEvents.MessagingConstants.Exchange,
-            EmoteEvents.MessagingConstants.RoutingKeys.SuggestionRequest, Queues.EmoteService),
-        new(typeof(EmoteSuggestionUserVotePayload), EmoteEvents.MessagingConstants.Exchange,
-            EmoteEvents.MessagingConstants.RoutingKeys.SuggestionUserVote, Queues.EmoteService),
-        new(typeof(EmoteSuggestionVoteMessageCreatedPayload), EmoteEvents.MessagingConstants.Exchange,
-            EmoteEvents.MessagingConstants.RoutingKeys.SuggestionVoteMessageCreated, Queues.EmoteService),
+        new(
+            MessageType: typeof(EmoteEvents.EmoteEventPayload),
+            Exchange: EmoteEvents.MessagingConstants.Exchange,
+            RoutingKey: EmoteEvents.MessagingConstants.RoutingKeys.EmoteEvent,
+            Queue: Queues.EmoteService,
+            Group: MessageGroup.By<EmoteEvents.EmoteEventPayload>(o => $"emote/{o.GuildId}/{o.UserId}/{o.EmoteId}")
+        ),
+        new(
+            MessageType: typeof(EmoteEvents.SynchronizeEmotesPayload),
+            Exchange: EmoteEvents.MessagingConstants.Exchange,
+            RoutingKey: EmoteEvents.MessagingConstants.RoutingKeys.Synchronization,
+            Queue: Queues.EmoteService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(GuildChannelDeletedPayload),
+            Exchange: EmoteEvents.MessagingConstants.Exchange,
+            RoutingKey: EmoteEvents.MessagingConstants.RoutingKeys.GuildChannelDeleted,
+            Queue: Queues.EmoteService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(EmoteSuggestionApprovalChangePayload),
+            Exchange: EmoteEvents.MessagingConstants.Exchange,
+            RoutingKey: EmoteEvents.MessagingConstants.RoutingKeys.SuggestionApprovalChange,
+            Queue: Queues.EmoteService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(EmoteSuggestionCancelVotePayload),
+            Exchange: EmoteEvents.MessagingConstants.Exchange,
+            RoutingKey: EmoteEvents.MessagingConstants.RoutingKeys.SuggestionCancelVote,
+            Queue: Queues.EmoteService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(EmoteSuggestionMessageCreatedPayload),
+            Exchange: EmoteEvents.MessagingConstants.Exchange,
+            RoutingKey: EmoteEvents.MessagingConstants.RoutingKeys.SuggestionMessageCreated,
+            Queue: Queues.EmoteService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(EmoteSuggestionMessageDeletedPayload),
+            Exchange: EmoteEvents.MessagingConstants.Exchange,
+            RoutingKey: EmoteEvents.MessagingConstants.RoutingKeys.SuggestionMessageDeleted,
+            Queue: Queues.EmoteService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(EmoteSuggestionRequestPayload),
+            Exchange: EmoteEvents.MessagingConstants.Exchange,
+            RoutingKey: EmoteEvents.MessagingConstants.RoutingKeys.SuggestionRequest,
+            Queue: Queues.EmoteService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(EmoteSuggestionUserVotePayload),
+            Exchange: EmoteEvents.MessagingConstants.Exchange,
+            RoutingKey: EmoteEvents.MessagingConstants.RoutingKeys.SuggestionUserVote,
+            Queue: Queues.EmoteService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(EmoteSuggestionVoteMessageCreatedPayload),
+            Exchange: EmoteEvents.MessagingConstants.Exchange,
+            RoutingKey: EmoteEvents.MessagingConstants.RoutingKeys.SuggestionVoteMessageCreated,
+            Queue: Queues.EmoteService,
+            Group: MessageGroup.Serial
+        ),
 
         // Invite
-        new(typeof(InviteEvents.InviteCreatedPayload), InviteEvents.MessagingConstants.Exchange,
-            InviteEvents.MessagingConstants.RoutingKeys.InviteCreated, Queues.InviteService),
-        new(typeof(InviteEvents.SynchronizeGuildInvitesPayload), InviteEvents.MessagingConstants.Exchange,
-            InviteEvents.MessagingConstants.RoutingKeys.SynchronizeGuildInvites, Queues.InviteService),
-        new(typeof(InviteEvents.UserJoinedPayload), InviteEvents.MessagingConstants.Exchange,
-            InviteEvents.MessagingConstants.RoutingKeys.UserJoined, Queues.InviteService),
+        new(
+            MessageType: typeof(InviteEvents.InviteCreatedPayload),
+            Exchange: InviteEvents.MessagingConstants.Exchange,
+            RoutingKey: InviteEvents.MessagingConstants.RoutingKeys.InviteCreated,
+            Queue: Queues.InviteService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(InviteEvents.SynchronizeGuildInvitesPayload),
+            Exchange: InviteEvents.MessagingConstants.Exchange,
+            RoutingKey: InviteEvents.MessagingConstants.RoutingKeys.SynchronizeGuildInvites,
+            Queue: Queues.InviteService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(InviteEvents.UserJoinedPayload),
+            Exchange: InviteEvents.MessagingConstants.Exchange,
+            RoutingKey: InviteEvents.MessagingConstants.RoutingKeys.UserJoined,
+            Queue: Queues.InviteService,
+            Group: MessageGroup.Serial
+        ),
 
         // Message
-        new(typeof(MessageEvents.MessageReceivedPayload), MessageEvents.MessagingConstants.Exchange,
-            MessageEvents.MessagingConstants.RoutingKeys.MessageReceived, Queues.MessageService),
-        new(typeof(MessageEvents.SynchronizationPayload), MessageEvents.MessagingConstants.Exchange,
-            MessageEvents.MessagingConstants.RoutingKeys.Synchronization, Queues.MessageService),
+        new(
+            MessageType: typeof(MessageEvents.MessageReceivedPayload),
+            Exchange: MessageEvents.MessagingConstants.Exchange,
+            RoutingKey: MessageEvents.MessagingConstants.RoutingKeys.MessageReceived,
+            Queue: Queues.MessageService,
+            Group: MessageGroup.By<MessageEvents.MessageReceivedPayload>(o => $"author/{o.Author.Id}")
+        ),
+        new(
+            MessageType: typeof(MessageEvents.SynchronizationPayload),
+            Exchange: MessageEvents.MessagingConstants.Exchange,
+            RoutingKey: MessageEvents.MessagingConstants.RoutingKeys.Synchronization,
+            Queue: Queues.MessageService,
+            Group: MessageGroup.Serial
+        ),
 
         // Points
-        new(typeof(PointsEvents.CreateTransactionPayload), PointsEvents.MessagingConstants.Exchange,
-            PointsEvents.MessagingConstants.RoutingKeys.CreateTransaction, Queues.PointsService),
-        new(typeof(PointsEvents.CreateTransactionAdminPayload), PointsEvents.MessagingConstants.Exchange,
-            PointsEvents.MessagingConstants.RoutingKeys.CreateTransactionAdmin, Queues.PointsService),
-        new(typeof(PointsEvents.DeleteTransactionsPayload), PointsEvents.MessagingConstants.Exchange,
-            PointsEvents.MessagingConstants.RoutingKeys.DeleteTransactions, Queues.PointsService),
-        new(typeof(PointsEvents.SynchronizationPayload), PointsEvents.MessagingConstants.Exchange,
-            PointsEvents.MessagingConstants.RoutingKeys.Synchronization, Queues.PointsService),
-        new(typeof(PointsEvents.UserRecalculationPayload), PointsEvents.MessagingConstants.Exchange,
-            PointsEvents.MessagingConstants.RoutingKeys.UserRecalculation, Queues.PointsService),
+        new(
+            MessageType: typeof(PointsEvents.CreateTransactionPayload),
+            Exchange: PointsEvents.MessagingConstants.Exchange,
+            RoutingKey: PointsEvents.MessagingConstants.RoutingKeys.CreateTransaction,
+            Queue: Queues.PointsService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(PointsEvents.CreateTransactionAdminPayload),
+            Exchange: PointsEvents.MessagingConstants.Exchange,
+            RoutingKey: PointsEvents.MessagingConstants.RoutingKeys.CreateTransactionAdmin,
+            Queue: Queues.PointsService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(PointsEvents.DeleteTransactionsPayload),
+            Exchange: PointsEvents.MessagingConstants.Exchange,
+            RoutingKey: PointsEvents.MessagingConstants.RoutingKeys.DeleteTransactions,
+            Queue: Queues.PointsService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(PointsEvents.SynchronizationPayload),
+            Exchange: PointsEvents.MessagingConstants.Exchange,
+            RoutingKey: PointsEvents.MessagingConstants.RoutingKeys.Synchronization,
+            Queue: Queues.PointsService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(PointsEvents.UserRecalculationPayload),
+            Exchange: PointsEvents.MessagingConstants.Exchange,
+            RoutingKey: PointsEvents.MessagingConstants.RoutingKeys.UserRecalculation,
+            Queue: Queues.PointsService,
+            Group: MessageGroup.By<PointsEvents.UserRecalculationPayload>(o => $"user/{o.GuildId}/{o.UserId}")
+        ),
 
         // Remind
-        new(typeof(RemindEvents.RemindMessageNotifyPayload), RemindEvents.MessagingConstants.Exchange,
-            RemindEvents.MessagingConstants.RoutingKeys.RemindMessageNotify, Queues.RemindService),
-        new(typeof(RemindEvents.SendRemindNotificationPayload), RemindEvents.MessagingConstants.Exchange,
-            RemindEvents.MessagingConstants.RoutingKeys.SendRemindNotification, Queues.RemindService),
+        new(
+            MessageType: typeof(RemindEvents.RemindMessageNotifyPayload),
+            Exchange: RemindEvents.MessagingConstants.Exchange,
+            RoutingKey: RemindEvents.MessagingConstants.RoutingKeys.RemindMessageNotify,
+            Queue: Queues.RemindService,
+            Group: MessageGroup.By<RemindEvents.RemindMessageNotifyPayload>(o => $"remind/{o.RemindId}")
+        ),
+        new(
+            MessageType: typeof(RemindEvents.SendRemindNotificationPayload),
+            Exchange: RemindEvents.MessagingConstants.Exchange,
+            RoutingKey: RemindEvents.MessagingConstants.RoutingKeys.SendRemindNotification,
+            Queue: Queues.RemindService,
+            Group: MessageGroup.By<RemindEvents.SendRemindNotificationPayload>(o => $"remind/{o.RemindId}")
+        ),
 
         // Rubbergod
-        new(typeof(KarmaEvents.KarmaBatchPayload), RubbergodMessaging.Exchange,
-            RubbergodMessaging.RoutingKeys.KarmaBatch, Queues.RubbergodService),
-        new(typeof(PinEvents.ClearPinCachePayload), RubbergodMessaging.Exchange,
-            RubbergodMessaging.RoutingKeys.ClearPinCache, Queues.RubbergodService),
+        new(
+            MessageType: typeof(KarmaEvents.KarmaBatchPayload),
+            Exchange: RubbergodMessaging.Exchange,
+            RoutingKey: RubbergodMessaging.RoutingKeys.KarmaBatch,
+            Queue: Queues.RubbergodService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(PinEvents.ClearPinCachePayload),
+            Exchange: RubbergodMessaging.Exchange,
+            RoutingKey: RubbergodMessaging.RoutingKeys.ClearPinCache,
+            Queue: Queues.RubbergodService,
+            Group: MessageGroup.Serial
+        ),
 
         // Searching
-        new(typeof(SearchingEvents.SearchItemPayload), SearchingEvents.MessagingConstants.Exchange,
-            SearchingEvents.MessagingConstants.RoutingKeys.CreateSearchItem, Queues.SearchingService),
-        new(typeof(SearchingEvents.SynchronizationPayload), SearchingEvents.MessagingConstants.Exchange,
-            SearchingEvents.MessagingConstants.RoutingKeys.Synchronization, Queues.SearchingService),
+        new(
+            MessageType: typeof(SearchingEvents.SearchItemPayload),
+            Exchange: SearchingEvents.MessagingConstants.Exchange,
+            RoutingKey: SearchingEvents.MessagingConstants.RoutingKeys.CreateSearchItem,
+            Queue: Queues.SearchingService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(SearchingEvents.SynchronizationPayload),
+            Exchange: SearchingEvents.MessagingConstants.Exchange,
+            RoutingKey: SearchingEvents.MessagingConstants.RoutingKeys.Synchronization,
+            Queue: Queues.SearchingService,
+            Group: MessageGroup.Serial
+        ),
 
         // Unverify
-        new(typeof(UnverifyEvents.GuildUserLeftMessage), UnverifyEvents.MessagingConstants.Exchange,
-            UnverifyEvents.MessagingConstants.RoutingKeys.GuildUserLeft, Queues.UnverifyService),
-        new(typeof(UnverifyEvents.DeleteUnverifyLogRecordsCommand), UnverifyEvents.MessagingConstants.Exchange,
-            UnverifyEvents.MessagingConstants.RoutingKeys.LogBulkDelete, Queues.UnverifyService),
-        new(typeof(UnverifyEvents.StartUnverifyLogArchivationCommand), UnverifyEvents.MessagingConstants.Exchange,
-            UnverifyEvents.MessagingConstants.RoutingKeys.StartLogArchivation, Queues.UnverifyService),
-        new(typeof(UnverifyEvents.UnverifyLogArchiveDataPreparedEvent), UnverifyEvents.MessagingConstants.Exchange,
-            UnverifyEvents.MessagingConstants.RoutingKeys.LogArchiveDataPrepared, Queues.Bot),
-        new(typeof(UnverifyEvents.RecalculateMetricsMessage), UnverifyEvents.MessagingConstants.Exchange,
-            UnverifyEvents.MessagingConstants.RoutingKeys.RecalculateMetrics, Queues.UnverifyService),
-        new(typeof(UnverifyEvents.RecoverAccessMessage), UnverifyEvents.MessagingConstants.Exchange,
-            UnverifyEvents.MessagingConstants.RoutingKeys.RecoverAccess, Queues.UnverifyService),
-        new(typeof(UnverifyEvents.SetUnverifyMessage), UnverifyEvents.MessagingConstants.Exchange,
-            UnverifyEvents.MessagingConstants.RoutingKeys.SetUnverify, Queues.UnverifyService),
-        new(typeof(UnverifyEvents.SynchronizationMessage), UnverifyEvents.MessagingConstants.Exchange,
-            UnverifyEvents.MessagingConstants.RoutingKeys.Synchronization, Queues.UnverifyService),
+        new(
+            MessageType: typeof(UnverifyEvents.GuildUserLeftMessage),
+            Exchange: UnverifyEvents.MessagingConstants.Exchange,
+            RoutingKey: UnverifyEvents.MessagingConstants.RoutingKeys.GuildUserLeft,
+            Queue: Queues.UnverifyService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(UnverifyEvents.DeleteUnverifyLogRecordsCommand),
+            Exchange: UnverifyEvents.MessagingConstants.Exchange,
+            RoutingKey: UnverifyEvents.MessagingConstants.RoutingKeys.LogBulkDelete,
+            Queue: Queues.UnverifyService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(UnverifyEvents.StartUnverifyLogArchivationCommand),
+            Exchange: UnverifyEvents.MessagingConstants.Exchange,
+            RoutingKey: UnverifyEvents.MessagingConstants.RoutingKeys.StartLogArchivation,
+            Queue: Queues.UnverifyService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(UnverifyEvents.UnverifyLogArchiveDataPreparedEvent),
+            Exchange: UnverifyEvents.MessagingConstants.Exchange,
+            RoutingKey: UnverifyEvents.MessagingConstants.RoutingKeys.LogArchiveDataPrepared,
+            Queue: Queues.Bot,
+            Group: MessageGroup.SerialAs("unverify-log-archive")
+        ),
+        new(
+            MessageType: typeof(UnverifyEvents.RecalculateMetricsMessage),
+            Exchange: UnverifyEvents.MessagingConstants.Exchange,
+            RoutingKey: UnverifyEvents.MessagingConstants.RoutingKeys.RecalculateMetrics,
+            Queue: Queues.UnverifyService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(UnverifyEvents.RecoverAccessMessage),
+            Exchange: UnverifyEvents.MessagingConstants.Exchange,
+            RoutingKey: UnverifyEvents.MessagingConstants.RoutingKeys.RecoverAccess,
+            Queue: Queues.UnverifyService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(UnverifyEvents.SetUnverifyMessage),
+            Exchange: UnverifyEvents.MessagingConstants.Exchange,
+            RoutingKey: UnverifyEvents.MessagingConstants.RoutingKeys.SetUnverify,
+            Queue: Queues.UnverifyService,
+            Group: MessageGroup.Serial
+        ),
+        new(
+            MessageType: typeof(UnverifyEvents.SynchronizationMessage),
+            Exchange: UnverifyEvents.MessagingConstants.Exchange,
+            RoutingKey: UnverifyEvents.MessagingConstants.RoutingKeys.Synchronization,
+            Queue: Queues.UnverifyService,
+            Group: MessageGroup.Serial
+        ),
 
         // User management
-        new(typeof(UserManagementEvents.NicknameChangedMessage), UserManagementEvents.MessagingConstants.Exchange,
-            UserManagementEvents.MessagingConstants.RoutingKeys.NicknameChanged, Queues.UserManagementService),
+        new(
+            MessageType: typeof(UserManagementEvents.NicknameChangedMessage),
+            Exchange: UserManagementEvents.MessagingConstants.Exchange,
+            RoutingKey: UserManagementEvents.MessagingConstants.RoutingKeys.NicknameChanged,
+            Queue: Queues.UserManagementService,
+            Group: MessageGroup.By<UserManagementEvents.NicknameChangedMessage>(o => $"user/{o.UserId}")
+        ),
 
         // User management - birthdays
-        new(typeof(UserManagementCommands.SetBirthdayCommand), UserManagementEvents.MessagingConstants.Exchange,
-            UserManagementEvents.MessagingConstants.RoutingKeys.SetBirthday, Queues.UserManagementService),
-        new(typeof(UserManagementCommands.RemoveBirthdayCommand), UserManagementEvents.MessagingConstants.Exchange,
-            UserManagementEvents.MessagingConstants.RoutingKeys.RemoveBirthday, Queues.UserManagementService),
-        new(typeof(UserManagementEvents.BirthdayChangedEvent), UserManagementEvents.MessagingConstants.Exchange,
-            UserManagementEvents.MessagingConstants.RoutingKeys.BirthdayChanged, Queues.Bot),
+        new(
+            MessageType: typeof(UserManagementCommands.SetBirthdayCommand),
+            Exchange: UserManagementEvents.MessagingConstants.Exchange,
+            RoutingKey: UserManagementEvents.MessagingConstants.RoutingKeys.SetBirthday,
+            Queue: Queues.UserManagementService,
+            Group: MessageGroup.By<UserManagementCommands.SetBirthdayCommand>(o => $"user/{o.UserId}")
+        ),
+        new(
+            MessageType: typeof(UserManagementCommands.RemoveBirthdayCommand),
+            Exchange: UserManagementEvents.MessagingConstants.Exchange,
+            RoutingKey: UserManagementEvents.MessagingConstants.RoutingKeys.RemoveBirthday,
+            Queue: Queues.UserManagementService,
+            Group: MessageGroup.By<UserManagementCommands.RemoveBirthdayCommand>(o => $"user/{o.UserId}")
+        ),
+        new(
+            MessageType: typeof(UserManagementEvents.BirthdayChangedEvent),
+            Exchange: UserManagementEvents.MessagingConstants.Exchange,
+            RoutingKey: UserManagementEvents.MessagingConstants.RoutingKeys.BirthdayChanged,
+            Queue: Queues.Bot,
+            Group: MessageGroup.SerialAs("birthday-changed")
+        ),
 
         // User management - infractions
-        new(typeof(UserManagementEvents.MemberWarningPayload), UserManagementEvents.MessagingConstants.Exchange,
-            UserManagementEvents.MessagingConstants.RoutingKeys.MemberWarning, Queues.UserManagementService),
-        new(typeof(UserManagementEvents.TimeoutPayload), UserManagementEvents.MessagingConstants.Exchange,
-            UserManagementEvents.MessagingConstants.RoutingKeys.Timeout, Queues.UserManagementService),
-        new(typeof(UserManagementEvents.UnverifyPayload), UserManagementEvents.MessagingConstants.Exchange,
-            UserManagementEvents.MessagingConstants.RoutingKeys.Unverify, Queues.UserManagementService),
-        new(typeof(UserManagementEvents.UnverifyModifyPayload), UserManagementEvents.MessagingConstants.Exchange,
-            UserManagementEvents.MessagingConstants.RoutingKeys.UnverifyModify, Queues.UserManagementService)
+        new(
+            MessageType: typeof(UserManagementEvents.MemberWarningPayload),
+            Exchange: UserManagementEvents.MessagingConstants.Exchange,
+            RoutingKey: UserManagementEvents.MessagingConstants.RoutingKeys.MemberWarning,
+            Queue: Queues.UserManagementService,
+            Group: MessageGroup.By<UserManagementEvents.MemberWarningPayload>(o => $"user/{o.TargetUserId}")
+        ),
+        new(
+            MessageType: typeof(UserManagementEvents.TimeoutPayload),
+            Exchange: UserManagementEvents.MessagingConstants.Exchange,
+            RoutingKey: UserManagementEvents.MessagingConstants.RoutingKeys.Timeout,
+            Queue: Queues.UserManagementService,
+            Group: MessageGroup.By<UserManagementEvents.TimeoutPayload>(o => $"user/{o.TargetUserId}")
+        ),
+        new(
+            MessageType: typeof(UserManagementEvents.UnverifyPayload),
+            Exchange: UserManagementEvents.MessagingConstants.Exchange,
+            RoutingKey: UserManagementEvents.MessagingConstants.RoutingKeys.Unverify,
+            Queue: Queues.UserManagementService,
+            Group: MessageGroup.By<UserManagementEvents.UnverifyPayload>(o => $"unverify/{o.LogSetId}")
+        ),
+        new(
+            MessageType: typeof(UserManagementEvents.UnverifyModifyPayload),
+            Exchange: UserManagementEvents.MessagingConstants.Exchange,
+            RoutingKey: UserManagementEvents.MessagingConstants.RoutingKeys.UnverifyModify,
+            Queue: Queues.UserManagementService,
+            Group: MessageGroup.By<UserManagementEvents.UnverifyModifyPayload>(o => $"unverify/{o.LogSetId}")
+        )
     ];
+
+    /// <summary>
+    /// Tells Wolverine the group key of every message. Applied in every application: the publisher stamps the
+    /// key on the message, and the consumer works it out itself when the message came without one.
+    /// </summary>
+    public static void ApplyGrouping(WolverineOptions options)
+        => options.MessagePartitioning.ByRule(new MessageGroupingRule(Routes));
+
+    /// <summary>
+    /// Most audit log items are only inserted. Role and permission overwrite changes are different: the service
+    /// looks up the first Discord audit log entry it has not stored yet, so two of them at once would claim the
+    /// same one (BatchRequestProcessorBase in AuditLogService).
+    /// </summary>
+    private static string? GetAuditLogItemsKey(AuditLogCreate.CreateItemsMessage message)
+    {
+        var claimsDiscordEntry = message.Items.Exists(o => o.Type is
+            LogType.MemberRoleUpdated or LogType.OverwriteCreated or LogType.OverwriteDeleted or LogType.OverwriteUpdated);
+
+        return claimsDiscordEntry ? "discord-audit-log" : null;
+    }
 
     /// <summary>
     /// Routes every known message type to its exchange and routing key. Applied in every

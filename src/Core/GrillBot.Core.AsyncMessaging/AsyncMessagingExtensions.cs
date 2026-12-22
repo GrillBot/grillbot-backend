@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Reflection;
 using Wolverine;
+using Wolverine.Configuration;
 using Wolverine.ErrorHandling;
 using Wolverine.RabbitMQ;
 
@@ -145,16 +146,28 @@ public static class AsyncMessagingExtensions
         opts.UseRuntimeCompilation();
         opts.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
 
+        MessageTopology.ApplyGrouping(opts);
         MessageTopology.ApplyPublishing(opts);
 
-        opts
+        var listener = opts
             .ListenToRabbitQueue(options.QueueName, queue =>
             {
                 configureQueue?.Invoke(queue);
                 queue.PurgeOnStartup = options.PurgeOnStartup;
-            })
-            .MaximumParallelMessages(options.MaximumParallelMessages)
-            .ListenerCount(options.ListenerCount);
+            });
+
+        if (options.PrefetchCount is { } prefetchCount)
+            listener.PreFetchCount(prefetchCount);
+
+        // One lane keeps Wolverine's default inline mode: one message at a time. More lanes need a mode that
+        // hands messages over to them; this one acknowledges a message only after its handler has finished,
+        // so a crash loses nothing.
+        if (options.Lanes > 1 && !environment.IsDevelopment())
+        {
+            listener
+                .ProcessInParallelWithNativeAcks()
+                .PartitionProcessingByGroupId((PartitionSlots)options.Lanes);
+        }
 
         MessageTopology.ApplyBindings(opts);
 
