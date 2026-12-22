@@ -41,7 +41,7 @@ public class TopologyWiringTests
         var options = CreateOptions();
         var expected = MessageTopology.Routes.Select(o => o.Exchange).Distinct().Order().ToList();
 
-        MessageTopology.ApplyBindings(options);
+        MessageTopology.ApplyBindings(options, useAdditionalQueues: true);
 
         var declared = Transport(options).Exchanges.ToList();
         CollectionAssert.AreEqual(expected, declared.Select(o => o.ExchangeName).Distinct().Order().ToList());
@@ -49,15 +49,17 @@ public class TopologyWiringTests
     }
 
     [TestMethod]
-    public void ApplyBindings_BindsEveryRouteToItsQueue()
+    [DataRow(true)]
+    [DataRow(false)]
+    public void ApplyBindings_BindsEveryRouteToItsQueue(bool useAdditionalQueues)
     {
         var options = CreateOptions();
         var expected = MessageTopology.Routes
-            .Select(o => $"{o.Exchange}/{o.RoutingKey} -> {o.Queue}")
+            .Select(o => $"{o.Exchange}/{o.RoutingKey} -> {(useAdditionalQueues || o.Queue != Queues.BotDiscord ? o.Queue : Queues.Bot)}")
             .Order()
             .ToList();
 
-        MessageTopology.ApplyBindings(options);
+        MessageTopology.ApplyBindings(options, useAdditionalQueues);
 
         var declared = Transport(options).Queues
             .SelectMany(queue => queue.Bindings().Select(o => $"{o.ExchangeName}/{o.BindingKey} -> {queue.QueueName}"))

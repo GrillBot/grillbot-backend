@@ -9,7 +9,7 @@ public class AsyncMessagingOptions
     public const string SectionName = "AsyncMessaging";
 
     /// <summary>
-    /// The single queue this application listens to. Must match the application's key in
+    /// The main queue this application listens to. Must match the application's key in
     /// docker/deployables.json, which is also its image tag, Swarm service name and health path.
     /// It is used as Wolverine's ServiceName too, so the OpenTelemetry meter becomes
     /// "Wolverine:&lt;QueueName&gt;".
@@ -29,6 +29,12 @@ public class AsyncMessagingOptions
     /// otherwise that group fills it up and the other lanes get nothing.
     /// </summary>
     public ushort? PrefetchCount { get; set; }
+
+    /// <summary>
+    /// Settings of the application's queues from <see cref="Topology.Queues.Additional"/>, by queue name. A queue
+    /// that is not here is still listened to, with one lane. Development does not use these queues at all.
+    /// </summary>
+    public Dictionary<string, AdditionalQueueOptions> AdditionalQueues { get; set; } = [];
 
     /// <summary>
     /// Keeps received and published messages in the application's own PostgreSQL database

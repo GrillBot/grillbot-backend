@@ -59,7 +59,7 @@ public class MessageTopologyTests
     {
         var unknown = MessageTopology.Routes
             .Select(o => o.Queue)
-            .Where(o => !Queues.All.Contains(o))
+            .Where(o => !Queues.All.Contains(o) && !Queues.Additional.ContainsKey(o))
             .Distinct()
             .ToList();
 
@@ -80,6 +80,17 @@ public class MessageTopologyTests
         var unknown = Queues.All.Where(o => !deployables.Contains(o)).Order().ToList();
 
         Assert.IsEmpty(unknown, $"Queues that are not deployables: {string.Join(", ", unknown)}");
+    }
+
+    [TestMethod]
+    public void AdditionalQueues_BelongToDeployables()
+    {
+        var wrong = Queues.Additional
+            .Where(o => !Queues.All.Contains(o.Value) || Queues.All.Contains(o.Key))
+            .Select(o => $"{o.Key} -> {o.Value}")
+            .ToList();
+
+        Assert.IsEmpty(wrong, $"Additional queues without an owner, or named like a deployable: {string.Join(", ", wrong)}");
     }
 
     /// <summary>

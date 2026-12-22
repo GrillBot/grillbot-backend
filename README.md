@@ -44,12 +44,13 @@ Services talk to each other asynchronously through **WolverineFx over RabbitMQ**
 - one **direct exchange per bounded context** — `points`, `audit-log`, `emote`,
   `unverify`, `grillbot`, …;
 - one **queue per deployable**, named after its key in `docker/deployables.json`
-  (`points_service`, `bot`, …);
+  (`points_service`, `bot`, …). The bot has a second one, `bot_discord`, for sending and
+  editing Discord messages, so that Discord's rate limits do not hold up its other work;
 - a **routing key per message**, bound from the owning exchange to the queue of
   the service that handles it.
 
 Every application declares the whole topology at startup, queues and bindings
-included, although it listens only to its own queue. Applications start in no
+included, although it listens only to its own queues. Applications start in no
 particular order, and an exchange silently drops a message no queue is bound for.
 Publisher confirms are on, so a publish completes only once the broker has the
 message.
@@ -72,8 +73,8 @@ Every route also names a **group** (`MessageGroup`): messages of one queue with 
 group key are never handled at the same time, and they keep their order (except that a
 restart can return a few waiting messages in a different order). Different keys may run in
 parallel once the application has more than one lane (`AsyncMessaging:Lanes`: 1, 3, 5,
-7 or 9). The default everywhere is one lane, so one message at a time, and Development always
-uses one. Choose the group by the data the handler changes:
+7 or 9). The default is one lane, so one message at a time, and Development always uses one.
+Only `bot_discord` has more so far: 9 lanes, so a flood in one channel delays few others. Choose the group by the data the handler changes:
 
 - `MessageGroup.Serial` — one by one with everything else marked like this in the queue. Use
   it when in doubt.
@@ -81,6 +82,17 @@ uses one. Choose the group by the data the handler changes:
   with the rest of the queue.
 - `MessageGroup.By<T>(o => $"user/{o.UserId}")` — one by one per user, channel or record. Two
   types that change the same data must produce the same key. A `null` key means no limit.
+
+A group applies within one queue. Messages in `bot` and `bot_discord` run side by side, so
+their handlers must not change the same data.
+
+`Queues.Additional` lists such second queues and their owners. Each has its own lanes and
+prefetch count in `AsyncMessaging:AdditionalQueues:<queue>`. The prefetch count of
+`bot_discord` (200) should stay above the largest expected flood in one channel; a bigger one
+delays all channels until it shrinks. Development does not use them:
+everything goes to the main queue, so that only one message is handled at a time. When a
+message moves to another queue, give it a **new routing key** as well. The broker keeps the
+old binding, and with the old key every message would arrive in both queues.
 
 New messages use the command/event pattern explicitly. A **command** is an
 imperative request with exactly one owning consumer (`SetBirthdayCommand` → UserManagementService)
@@ -338,7 +350,7 @@ ImageProcessingService, which has neither — ships nothing and is left alone.
 | Section | Validated | Where |
 |---|---|---|
 | `RabbitMQ` | `Hostname`, `Username`, `Password` | every host |
-| `AsyncMessaging` | `QueueName` is present and is a key in `docker/deployables.json`; `RetryCooldowns` has at least one delay and none is negative; the number of lanes, prefetch count and timeouts are valid | every host |
+| `AsyncMessaging` | `QueueName` is present and is a key in `docker/deployables.json`; `RetryCooldowns` has at least one delay and none is negative; the number of lanes, prefetch count and timeouts are valid; `AdditionalQueues` names only queues the application owns | every host |
 | `ConnectionStrings` | `Default` (`BotToken` stays optional — an empty one deliberately turns a service's Discord client off) | every host declaring the section |
 | `Redis` | `Endpoint` (`Password` optional) | every host declaring the section |
 | `Discord` | `Token` | the bot |
@@ -368,7 +380,7 @@ applicable, `Redis:Endpoint`/`Redis:Password` and `Services:<Name>:Api`.
 
 Broker credentials stay in `RabbitMQ:*`. The Wolverine tuning lives next to it in
 the `AsyncMessaging` block of each `appsettings.json` — queue name, number of lanes,
-inbox/outbox (`Durable`), retry cooldowns, dead-letter expiration. `AsyncMessaging:QueueName` must equal the
+inbox/outbox (`Durable`), additional queues, retry cooldowns, dead-letter expiration. `AsyncMessaging:QueueName` must equal the
 application's key in `docker/deployables.json`; startup fails fast if it does not
 (checked both while Wolverine is configured and by the startup validation above,
 through the same validator).

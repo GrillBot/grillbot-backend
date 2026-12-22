@@ -27,11 +27,17 @@ public class AsyncMessagingOptionsValidator : IValidateOptions<AsyncMessagingOpt
             );
         }
 
-        if (options.Lanes is not (1 or 3 or 5 or 7 or 9))
-            failures.Add($"\"AsyncMessaging:Lanes\" is {options.Lanes}; it must be 1, 3, 5, 7 or 9.");
+        ValidateQueue(AsyncMessagingOptions.SectionName, options.Lanes, options.PrefetchCount, failures);
 
-        if (options.PrefetchCount < options.Lanes)
-            failures.Add($"\"AsyncMessaging:PrefetchCount\" is {options.PrefetchCount}; it must be at least the number of lanes ({options.Lanes}).");
+        foreach (var (queueName, queue) in options.AdditionalQueues)
+        {
+            var path = $"{AsyncMessagingOptions.SectionName}:{nameof(options.AdditionalQueues)}:{queueName}";
+
+            if (Queues.Additional.GetValueOrDefault(queueName) != options.QueueName)
+                failures.Add($"\"{path}\" is not an additional queue of \"{options.QueueName}\".");
+
+            ValidateQueue(path, queue.Lanes, queue.PrefetchCount, failures);
+        }
 
         if (options.DefaultExecutionTimeout <= TimeSpan.Zero)
             failures.Add($"\"AsyncMessaging:DefaultExecutionTimeout\" is {options.DefaultExecutionTimeout}; it must be a positive duration.");
@@ -45,5 +51,14 @@ public class AsyncMessagingOptionsValidator : IValidateOptions<AsyncMessagingOpt
             failures.Add("\"AsyncMessaging:RetryCooldowns\" contains a negative duration.");
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+    }
+
+    private static void ValidateQueue(string path, int lanes, ushort? prefetchCount, List<string> failures)
+    {
+        if (lanes is not (1 or 3 or 5 or 7 or 9))
+            failures.Add($"\"{path}:Lanes\" is {lanes}; it must be 1, 3, 5, 7 or 9.");
+
+        if (prefetchCount < lanes)
+            failures.Add($"\"{path}:PrefetchCount\" is {prefetchCount}; it must be at least the number of lanes ({lanes}).");
     }
 }

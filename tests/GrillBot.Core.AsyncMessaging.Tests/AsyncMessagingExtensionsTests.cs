@@ -19,7 +19,8 @@ namespace GrillBot.Core.AsyncMessaging.Tests;
 [TestClass]
 public class AsyncMessagingExtensionsTests
 {
-    private static IHost BuildHost(string queueName, int lanes = 1, string environment = "Production", bool durable = false, string connectionString = "Host=localhost")
+    private static IHost BuildHost(string queueName, int lanes = 1, string environment = "Production", bool durable = false, string connectionString = "Host=localhost",
+        Dictionary<string, string?>? settings = null)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = environment });
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
@@ -34,6 +35,7 @@ public class AsyncMessagingExtensionsTests
             ["RabbitMQ:Username"] = "guest",
             ["RabbitMQ:Password"] = "guest"
         });
+        builder.Configuration.AddInMemoryCollection(settings ?? []);
 
         builder.UseAsyncMessaging(typeof(AsyncMessagingExtensionsTests).Assembly);
         return builder.Build();
@@ -67,6 +69,39 @@ public class AsyncMessagingExtensionsTests
             .ToList();
 
         Assert.AreSequenceEqual([Queues.PointsService], listening);
+    }
+
+    [TestMethod]
+    [DataRow("Production", new[] { Queues.Bot, Queues.BotDiscord })]
+    [DataRow("Development", new[] { Queues.Bot })]
+    public void BotListensToItsAdditionalQueueOutsideDevelopment(string environment, string[] expected)
+    {
+        using var host = BuildHost(Queues.Bot, environment: environment);
+        var transport = host.Services.GetRequiredService<WolverineOptions>().Transports.GetOrCreate<RabbitMqTransport>();
+
+        var listening = transport.Queues.Where(o => o.IsListener).Select(o => o.QueueName).Intersect([.. Queues.All, .. Queues.Additional.Keys]).Order().ToList();
+
+        Assert.AreSequenceEqual(expected, listening);
+    }
+
+    [TestMethod]
+    public void AdditionalQueueHasItsOwnSettings()
+    {
+        using var host = BuildHost(Queues.Bot, settings: new()
+        {
+            ["AsyncMessaging:AdditionalQueues:bot_discord:Lanes"] = "9",
+            ["AsyncMessaging:AdditionalQueues:bot_discord:PrefetchCount"] = "200"
+        });
+        var runtime = host.Services.GetRequiredService<IWolverineRuntime>();
+        var queues = runtime.Options.Transports.GetOrCreate<RabbitMqTransport>().Queues;
+
+        queues[Queues.Bot].Compile(runtime);
+        queues[Queues.BotDiscord].Compile(runtime);
+
+        Assert.AreEqual(EndpointMode.Inline, queues[Queues.Bot].Mode);
+        Assert.AreEqual(EndpointMode.NativeAck, queues[Queues.BotDiscord].Mode);
+        Assert.AreEqual(PartitionSlots.Nine, queues[Queues.BotDiscord].GroupShardingSlotNumber);
+        Assert.AreEqual((ushort)200, queues[Queues.BotDiscord].PreFetchCount);
     }
 
     [TestMethod]

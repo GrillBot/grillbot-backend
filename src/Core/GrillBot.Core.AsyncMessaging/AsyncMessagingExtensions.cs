@@ -45,8 +45,8 @@ public static class AsyncMessagingExtensions
 
     /// <summary>
     /// Configures Wolverine over RabbitMQ for one application: it can publish every message in
-    /// <see cref="MessageTopology"/> and it listens to the single queue named in the
-    /// "AsyncMessaging" section.
+    /// <see cref="MessageTopology"/> and it listens to the queue named in the "AsyncMessaging"
+    /// section, plus the ones it owns in <see cref="Queues.Additional"/>.
     ///
     /// Broker credentials keep coming from the "RabbitMQ" section - only the Wolverine tuning
     /// is new configuration.
@@ -60,7 +60,7 @@ public static class AsyncMessagingExtensions
     /// application needs on top.
     /// </param>
     /// <param name="configureQueue">
-    /// Applied to this application's listener queue. Must not change the arguments the queue is
+    /// Applied to each queue this application listens to. Must not change the arguments the queue is
     /// declared with: every other application declares the same queue without this callback, and
     /// the broker refuses a declaration that differs.
     /// </param>
@@ -162,39 +162,24 @@ public static class AsyncMessagingExtensions
         MessageTopology.ApplyGrouping(opts);
         MessageTopology.ApplyPublishing(opts);
 
-        var listener = opts
-            .ListenToRabbitQueue(options.QueueName, queue =>
-            {
-                configureQueue?.Invoke(queue);
-                queue.PurgeOnStartup = options.PurgeOnStartup;
-            });
-
-        if (options.PrefetchCount is { } prefetchCount)
-            listener.PreFetchCount(prefetchCount);
-
-        var useLanes = options.Lanes > 1 && !environment.IsDevelopment();
-
         if (options.Durable)
-        {
             PersistMessages(opts, configuration);
 
-            // The message is acknowledged once it is stored. A durable listener is parallel by default.
-            listener.UseDurableInbox();
-            if (!useLanes)
-                listener.Sequential();
-        }
-        else if (useLanes)
+        // Development handles one message at a time, so that it can be debugged.
+        var allowParallel = !environment.IsDevelopment();
+
+        ListenToQueue(opts, options, options.QueueName, allowParallel ? options.Lanes : 1, options.PrefetchCount, configureQueue);
+
+        if (allowParallel)
         {
-            // Without lanes Wolverine's default inline mode stays: one message at a time. Lanes need a mode that
-            // hands messages over to them; this one acknowledges a message only after its handler has finished,
-            // so a crash loses nothing.
-            listener.ProcessInParallelWithNativeAcks();
+            foreach (var queueName in Queues.Additional.Where(o => o.Value == options.QueueName).Select(o => o.Key))
+            {
+                var queueOptions = options.AdditionalQueues.GetValueOrDefault(queueName) ?? new AdditionalQueueOptions();
+                ListenToQueue(opts, options, queueName, queueOptions.Lanes, queueOptions.PrefetchCount, configureQueue);
+            }
         }
 
-        if (useLanes)
-            listener.PartitionProcessingByGroupId((PartitionSlots)options.Lanes);
-
-        MessageTopology.ApplyBindings(opts);
+        MessageTopology.ApplyBindings(opts, useAdditionalQueues: allowParallel);
 
         configureWolverine?.Invoke(opts);
 
@@ -209,6 +194,46 @@ public static class AsyncMessagingExtensions
             .RetryWithCooldown(options.RetryCooldowns)
             .Then.MoveToErrorQueue()
             .And(WolverineErrorNotifier.NotifyAsync, "Discord Error Notification");
+    }
+
+    private static void ListenToQueue(
+        WolverineOptions opts,
+        AsyncMessagingOptions options,
+        string queueName,
+        int lanes,
+        ushort? prefetchCount,
+        Action<IRabbitMqQueue>? configureQueue
+    )
+    {
+        var listener = opts
+            .ListenToRabbitQueue(queueName, queue =>
+            {
+                configureQueue?.Invoke(queue);
+                queue.PurgeOnStartup = options.PurgeOnStartup;
+            });
+
+        if (prefetchCount is not null)
+            listener.PreFetchCount(prefetchCount.Value);
+
+        var useLanes = lanes > 1;
+
+        if (options.Durable)
+        {
+            // The message is acknowledged once it is stored. A durable listener is parallel by default.
+            listener.UseDurableInbox();
+            if (!useLanes)
+                listener.Sequential();
+        }
+        else if (useLanes)
+        {
+            // Without lanes Wolverine's default inline mode stays: one message at a time. Lanes need a mode that
+            // hands messages over to them; this one acknowledges a message only after its handler has finished,
+            // so a crash loses nothing.
+            listener.ProcessInParallelWithNativeAcks();
+        }
+
+        if (useLanes)
+            listener.PartitionProcessingByGroupId((PartitionSlots)lanes);
     }
 
     private static void PersistMessages(WolverineOptions opts, IConfiguration configuration)

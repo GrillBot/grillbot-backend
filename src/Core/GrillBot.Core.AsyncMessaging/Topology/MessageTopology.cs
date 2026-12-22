@@ -30,7 +30,7 @@ namespace GrillBot.Core.AsyncMessaging.Topology;
 ///
 /// Both publishing and bindings are applied everywhere: any application may send any
 /// message, and applications start in no particular order. Listening is separate - an
-/// application consumes only its own queue.
+/// application consumes only its own queues.
 ///
 /// Every route also says which messages must not run at the same time (<see cref="MessageGroup"/>).
 /// The group follows from the data the handler reads and writes, so check it again when a handler
@@ -105,14 +105,14 @@ public static class MessageTopology
             MessageType: typeof(DiscordEditMessagePayload),
             Exchange: BotMessaging.Exchange,
             RoutingKey: BotMessaging.RoutingKeys.EditMessage,
-            Queue: Queues.Bot,
+            Queue: Queues.BotDiscord,
             Group: MessageGroup.By<DiscordEditMessagePayload>(o => $"channel/{o.ChannelId}")
         ),
         new(
             MessageType: typeof(DiscordSendMessagePayload),
             Exchange: BotMessaging.Exchange,
             RoutingKey: BotMessaging.RoutingKeys.SendMessage,
-            Queue: Queues.Bot,
+            Queue: Queues.BotDiscord,
             Group: MessageGroup.By<DiscordSendMessagePayload>(o => $"channel/{o.ChannelId}")
         ),
 
@@ -473,13 +473,19 @@ public static class MessageTopology
     /// drops a message no queue is bound for, so a publisher that starts before the consumer has
     /// ever run would lose it - publisher confirms do not report that.
     /// </summary>
-    public static void ApplyBindings(WolverineOptions options)
+    /// <param name="useAdditionalQueues">
+    /// False sends everything to the main queue of its owner. Development does that, because two queues would
+    /// mean two messages handled at the same time.
+    /// </param>
+    public static void ApplyBindings(WolverineOptions options, bool useAdditionalQueues)
     {
         foreach (var route in Routes)
         {
+            var queue = useAdditionalQueues ? route.Queue : Queues.Additional.GetValueOrDefault(route.Queue, route.Queue);
+
             options.UseRabbitMq()
                 .BindExchange(route.Exchange, exchange => exchange.ExchangeType = ExchangeType.Direct)
-                .ToQueue(route.Queue, route.RoutingKey);
+                .ToQueue(queue, route.RoutingKey);
         }
     }
 }

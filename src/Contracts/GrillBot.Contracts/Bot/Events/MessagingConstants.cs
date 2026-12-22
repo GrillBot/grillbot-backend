@@ -10,8 +10,14 @@ public static class MessagingConstants
     public static class RoutingKeys
     {
         public const string CreatedMessage = "created-message";
-        public const string EditMessage = "edit-message";
+
+        // Not "edit-message": the broker keeps binding that older key to the bot's main queue, so every message
+        // would arrive twice.
+        public const string EditMessage = "discord-edit";
+
         public const string ErrorNotification = "error-notification";
-        public const string SendMessage = "send-message";
+
+        // Not "send-message", for the same reason.
+        public const string SendMessage = "discord-send";
     }
 }

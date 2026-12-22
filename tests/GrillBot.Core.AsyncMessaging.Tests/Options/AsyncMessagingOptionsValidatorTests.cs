@@ -91,6 +91,24 @@ public class AsyncMessagingOptionsValidatorTests
     }
 
     [TestMethod]
+    [DataRow(Queues.Bot, Queues.BotDiscord, 3, true)]
+    [DataRow(Queues.Bot, Queues.BotDiscord, 2, false)]
+    [DataRow(Queues.Bot, "bot_unknown", 1, false)]
+    [DataRow(Queues.PointsService, Queues.BotDiscord, 1, false)]
+    public void AdditionalQueueMustBelongToTheApplication(string application, string queue, int lanes, bool valid)
+    {
+        var result = Validate(o =>
+        {
+            o.QueueName = application;
+            o.AdditionalQueues = new() { [queue] = new() { Lanes = lanes } };
+        });
+
+        Assert.AreEqual(valid, result.Succeeded);
+        if (!valid)
+            Assert.Contains($"AsyncMessaging:AdditionalQueues:{queue}", result.FailureMessage!);
+    }
+
+    [TestMethod]
     public void EmptyRetryCooldownsFail()
     {
         Assert.IsTrue(Validate(o => o.RetryCooldowns = []).Failed);
