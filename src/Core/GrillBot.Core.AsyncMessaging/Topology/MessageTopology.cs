@@ -256,12 +256,13 @@ public static class MessageTopology
             Queue: Queues.PointsService,
             Group: MessageGroup.Serial
         ),
+        // Not per user: the ranking of one user is computed from the points of all others in the guild.
         new(
             MessageType: typeof(PointsEvents.UserRecalculationPayload),
             Exchange: PointsEvents.MessagingConstants.Exchange,
             RoutingKey: PointsEvents.MessagingConstants.RoutingKeys.UserRecalculation,
             Queue: Queues.PointsService,
-            Group: MessageGroup.By<PointsEvents.UserRecalculationPayload>(o => $"user/{o.GuildId}/{o.UserId}")
+            Group: MessageGroup.By<PointsEvents.UserRecalculationPayload>(o => $"guild/{o.GuildId}")
         ),
 
         // Remind

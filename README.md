@@ -74,7 +74,8 @@ group key are never handled at the same time, and they keep their order (except 
 restart can return a few waiting messages in a different order). Different keys may run in
 parallel once the application has more than one lane (`AsyncMessaging:Lanes`: 1, 3, 5,
 7 or 9). The default is one lane, so one message at a time, and Development always uses one.
-Only `bot_discord` has more so far: 9 lanes, so a flood in one channel delays few others. Choose the group by the data the handler changes:
+`audit_log_service`, `emote_service` and `message_service` have 3 lanes; `bot_discord` has 9, so a flood in one
+channel delays few others. Choose the group by the data the handler reads and changes:
 
 - `MessageGroup.Serial` — one by one with everything else marked like this in the queue. Use
   it when in doubt.
@@ -87,9 +88,7 @@ A group applies within one queue. Messages in `bot` and `bot_discord` run side b
 their handlers must not change the same data.
 
 `Queues.Additional` lists such second queues and their owners. Each has its own lanes and
-prefetch count in `AsyncMessaging:AdditionalQueues:<queue>`. The prefetch count of
-`bot_discord` (200) should stay above the largest expected flood in one channel; a bigger one
-delays all channels until it shrinks. Development does not use them:
+prefetch count in `AsyncMessaging:AdditionalQueues:<queue>`. Development does not use them:
 everything goes to the main queue, so that only one message is handled at a time. When a
 message moves to another queue, give it a **new routing key** as well. The broker keeps the
 old binding, and with the old key every message would arrive in both queues.
@@ -115,12 +114,16 @@ notification should be skipped.
 
 ### Inbox and outbox
 
-With `AsyncMessaging:Durable` a service keeps received and published messages in its own
+With `AsyncMessaging:Durable` an application keeps received and published messages in its own
 database (schema `wolverine`, created and updated by Wolverine at startup, not by EF Core
 migrations). The handler's data, the messages it publishes and the mark that the message
 was handled are then committed in one transaction, so a crash loses nothing, a message
 delivered twice is handled once (within an hour) and publishing survives a RabbitMQ outage.
-The default is off; ImageProcessingService, IdentityService and the bot do not use it.
+The default is off; ImageProcessingService and IdentityService do not use it.
+
+The bot uses it too, but its handlers mostly call Discord and create their database contexts
+themselves, so nothing is committed together there. Its messages survive a crash, but a handler
+caught in the middle runs again and may send a Discord message twice.
 
 - **A handler takes its `DbContext` as a constructor parameter** and passes it to
   `EventHandlerBaseWithDb`. Wolverine opens the transaction only when it sees the context

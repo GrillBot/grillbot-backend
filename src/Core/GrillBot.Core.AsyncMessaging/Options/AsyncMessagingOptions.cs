@@ -25,8 +25,9 @@ public class AsyncMessagingOptions
 
     /// <summary>
     /// How many unacknowledged messages the broker hands over in advance. Null keeps Wolverine's default.
-    /// With several lanes it must be higher than the number of messages one group can have waiting;
-    /// otherwise that group fills it up and the other lanes get nothing.
+    /// With several lanes and without <see cref="Durable"/> it must be higher than the number of messages one
+    /// group can have waiting; otherwise that group fills it up and the other lanes get nothing. A durable
+    /// application acknowledges a message as soon as it is stored, so waiting messages do not count.
     /// </summary>
     public ushort? PrefetchCount { get; set; }
 
