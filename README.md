@@ -48,6 +48,18 @@ Services talk to each other asynchronously through **WolverineFx over RabbitMQ**
 - a **routing key per message**, bound from the owning exchange to the queue of
   the service that handles it.
 
+Every application declares the whole topology at startup, queues and bindings
+included, although it listens only to its own queue. Applications start in no
+particular order, and an exchange silently drops a message no queue is bound for.
+Publisher confirms are on, so a publish completes only once the broker has the
+message.
+
+On shutdown Wolverine waits up to 30 s for running handlers, the host stops within
+45 s, and the Swarm stack kills the container after 60 s (`stop_grace_period`).
+Keep that order when changing any of them. An unfinished message is delivered again.
+The bot logs out of Discord only after that (`DiscordService.StoppedAsync`), because
+its handlers need the connection.
+
 `Topology/MessageTopology.cs` is the single table mapping a message type to its
 exchange and routing key, built from the `MessagingConstants` class of each
 bounded context. Contracts themselves carry no transport: an integration event is

@@ -15,7 +15,7 @@ using Infra = GrillBot.App.Infrastructure;
 
 namespace GrillBot.App.Services.Discord;
 
-public class DiscordService : IHostedService
+public class DiscordService : IHostedLifecycleService
 {
     private DiscordSocketClient DiscordSocketClient { get; }
     private IConfiguration Configuration { get; }
@@ -61,7 +61,17 @@ public class DiscordService : IHostedService
         Provider.GetRequiredService<PinManager>();
     }
 
-    public async Task StopAsync(CancellationToken cancellationToken)
+    public Task StartingAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    public Task StartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    public Task StoppingAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    /// <summary>
+    /// Disconnects from Discord. Runs only after every hosted service has stopped: Wolverine lets
+    /// running message handlers finish while it stops, and those handlers still need Discord. In
+    /// <see cref="StopAsync"/> it would come first, because services stop in reverse order of registration.
+    /// </summary>
+    public async Task StoppedAsync(CancellationToken cancellationToken)
     {
         await DiscordSocketClient.StopAsync();
         await DiscordSocketClient.LogoutAsync();

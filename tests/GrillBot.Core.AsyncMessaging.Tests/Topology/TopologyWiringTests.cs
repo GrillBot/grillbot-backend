@@ -36,30 +36,34 @@ public class TopologyWiringTests
     }
 
     [TestMethod]
-    public void ApplyBindings_DeclaresTheExchangesTheServiceConsumesFrom()
+    public void ApplyBindings_DeclaresEveryExchangeAsDirect()
     {
         var options = CreateOptions();
-        var expected = MessageTopology.Routes
-            .Where(o => o.Queue == Queues.PointsService)
-            .Select(o => o.Exchange)
-            .Distinct()
-            .Order()
-            .ToList();
+        var expected = MessageTopology.Routes.Select(o => o.Exchange).Distinct().Order().ToList();
 
-        MessageTopology.ApplyBindings(options, Queues.PointsService);
+        MessageTopology.ApplyBindings(options);
 
-        var declared = Transport(options).Exchanges.Select(o => o.ExchangeName).Distinct().Order().ToList();
-        CollectionAssert.AreEqual(expected, declared);
+        var declared = Transport(options).Exchanges.ToList();
+        CollectionAssert.AreEqual(expected, declared.Select(o => o.ExchangeName).Distinct().Order().ToList());
+        Assert.IsTrue(declared.All(o => o.ExchangeType == ExchangeType.Direct));
     }
 
     [TestMethod]
-    public void ApplyBindings_ServiceWithoutHandlers_DeclaresNothing()
+    public void ApplyBindings_BindsEveryRouteToItsQueue()
     {
         var options = CreateOptions();
+        var expected = MessageTopology.Routes
+            .Select(o => $"{o.Exchange}/{o.RoutingKey} -> {o.Queue}")
+            .Order()
+            .ToList();
 
-        MessageTopology.ApplyBindings(options, Queues.ImageProcessingService);
+        MessageTopology.ApplyBindings(options);
 
-        Assert.IsEmpty(Transport(options).Exchanges.ToList());
+        var declared = Transport(options).Queues
+            .SelectMany(queue => queue.Bindings().Select(o => $"{o.ExchangeName}/{o.BindingKey} -> {queue.QueueName}"))
+            .Order()
+            .ToList();
+        CollectionAssert.AreEqual(expected, declared);
     }
 
     private static RabbitMqTransport Transport(WolverineOptions options)

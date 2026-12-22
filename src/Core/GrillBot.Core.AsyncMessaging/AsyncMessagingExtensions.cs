@@ -17,6 +17,19 @@ namespace GrillBot.Core.AsyncMessaging;
 public static class AsyncMessagingExtensions
 {
     /// <summary>
+    /// How long Wolverine waits on shutdown for running handlers to finish. A handler that does
+    /// not make it stays unacknowledged, so the broker delivers its message again.
+    /// </summary>
+    public static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// How long the whole host may take to stop. It must leave room for <see cref="DrainTimeout"/>
+    /// plus everything else that stops, and must itself be shorter than the stop_grace_period of
+    /// the Swarm stack (60 s) - past that the container is killed.
+    /// </summary>
+    public static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(45);
+
+    /// <summary>
     /// Configures Wolverine over RabbitMQ for one application: it can publish every message in
     /// <see cref="MessageTopology"/> and it listens to the single queue named in the
     /// "AsyncMessaging" section.
@@ -32,7 +45,11 @@ public static class AsyncMessagingExtensions
     /// Applied after the topology and before the error policies, for anything a single
     /// application needs on top.
     /// </param>
-    /// <param name="configureQueue">Applied to this application's listener queue.</param>
+    /// <param name="configureQueue">
+    /// Applied to this application's listener queue. Must not change the arguments the queue is
+    /// declared with: every other application declares the same queue without this callback, and
+    /// the broker refuses a declaration that differs.
+    /// </param>
     public static IHostApplicationBuilder UseAsyncMessaging(
         this IHostApplicationBuilder builder,
         Assembly runningAssembly,
@@ -41,6 +58,7 @@ public static class AsyncMessagingExtensions
     )
     {
         builder.Services.AddMessagingConfigurationValidation(builder.Configuration);
+        builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = ShutdownTimeout);
 
         builder.UseWolverine(opts =>
             Configure(opts, builder.Configuration, builder.Environment, runningAssembly, configureWolverine, configureQueue));
@@ -64,6 +82,7 @@ public static class AsyncMessagingExtensions
     )
     {
         services.AddMessagingConfigurationValidation(configuration);
+        services.Configure<HostOptions>(o => o.ShutdownTimeout = ShutdownTimeout);
 
         services.AddWolverine(opts =>
             Configure(opts, configuration, environment, runningAssembly, configureWolverine, configureQueue));
@@ -108,11 +127,19 @@ public static class AsyncMessagingExtensions
             })
             .AutoProvision()
             .EnableEnhancedDeadLettering()
+            // A publish completes only once the broker has confirmed it took the message. Without
+            // this a message lost on the way to the broker is reported as sent.
+            .ConfigureChannelCreation(channel =>
+            {
+                channel.PublisherConfirmationsEnabled = true;
+                channel.PublisherConfirmationTrackingEnabled = true;
+            })
             .EnableWolverineControlQueues();
 
         opts.Durability.DeadLetterQueueExpirationEnabled = true;
         opts.Durability.DeadLetterQueueExpiration = options.DeadLetterQueueExpiration;
         opts.Durability.Mode = environment.IsDevelopment() ? DurabilityMode.Solo : DurabilityMode.Balanced;
+        opts.Durability.DrainTimeout = DrainTimeout;
         opts.DefaultExecutionTimeout = options.DefaultExecutionTimeout;
 
         opts.UseRuntimeCompilation();
@@ -129,7 +156,7 @@ public static class AsyncMessagingExtensions
             .MaximumParallelMessages(options.MaximumParallelMessages)
             .ListenerCount(options.ListenerCount);
 
-        MessageTopology.ApplyBindings(opts, options.QueueName);
+        MessageTopology.ApplyBindings(opts);
 
         configureWolverine?.Invoke(opts);
 

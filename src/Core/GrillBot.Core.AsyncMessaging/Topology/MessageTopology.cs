@@ -27,9 +27,9 @@ namespace GrillBot.Core.AsyncMessaging.Topology;
 /// The complete broker topology in one table: which exchange and routing key every
 /// integration event is published with, and which service's queue consumes it.
 ///
-/// Publishing is applied everywhere - any application may send any message. Bindings
-/// are applied only for the queue the current application listens to, so a service
-/// subscribes to exactly the keys it has a handler for.
+/// Both publishing and bindings are applied everywhere: any application may send any
+/// message, and applications start in no particular order. Listening is separate - an
+/// application consumes only its own queue.
 /// </summary>
 public static class MessageTopology
 {
@@ -183,15 +183,18 @@ public static class MessageTopology
     }
 
     /// <summary>
-    /// Binds the given queue to every exchange and routing key it consumes.
+    /// Declares every queue and binds it to the exchanges and routing keys it consumes. Applied in
+    /// every application, not only in the one that owns the queue: a direct exchange silently
+    /// drops a message no queue is bound for, so a publisher that starts before the consumer has
+    /// ever run would lose it - publisher confirms do not report that.
     /// </summary>
-    public static void ApplyBindings(WolverineOptions options, string queueName)
+    public static void ApplyBindings(WolverineOptions options)
     {
-        foreach (var route in Routes.Where(o => o.Queue == queueName))
+        foreach (var route in Routes)
         {
             options.UseRabbitMq()
                 .BindExchange(route.Exchange, exchange => exchange.ExchangeType = ExchangeType.Direct)
-                .ToQueue(queueName, route.RoutingKey);
+                .ToQueue(route.Queue, route.RoutingKey);
         }
     }
 }
