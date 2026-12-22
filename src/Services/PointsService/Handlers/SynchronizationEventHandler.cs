@@ -8,8 +8,9 @@ using GrillBot.Contracts.Points.Users;
 namespace PointsService.Handlers;
 
 public class SynchronizationEventHandler(
+    PointsServiceContext dbContext,
     IServiceProvider serviceProvider
-) : BasePointsEvent(serviceProvider)
+) : BasePointsEvent(dbContext, serviceProvider)
 {
     public async Task HandleAsync(SynchronizationPayload message, CancellationToken cancellationToken)
     {

@@ -6,6 +6,7 @@ using GrillBot.Core.Extensions;
 using GrillBot.Core.Infrastructure.Auth;
 using GrillBot.Services.Common.Discord;
 using Microsoft.EntityFrameworkCore;
+using UnverifyService.Core.Entity;
 using UnverifyService.Core.Entity.Logs;
 using GrillBot.Contracts.Unverify.Enums;
 
@@ -14,9 +15,10 @@ using Wolverine;
 namespace UnverifyService.Handlers;
 
 public class RecoverAccessHandler(
+    UnverifyContext dbContext,
     IServiceProvider serviceProvider,
     DiscordManager _discordManager
-) : UnverifyServiceBaseHandler(serviceProvider)
+) : UnverifyServiceBaseHandler(dbContext, serviceProvider)
 {
     public async Task HandleAsync(RecoverAccessMessage message, Envelope envelope, CancellationToken cancellationToken)
     {

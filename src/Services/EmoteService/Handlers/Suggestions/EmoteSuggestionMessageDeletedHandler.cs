@@ -1,12 +1,11 @@
 using EmoteService.Core.Entity;
 using GrillBot.Contracts.Emote.Events.Suggestions;
-using GrillBot.Core.Infrastructure.Auth;
 using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using Microsoft.EntityFrameworkCore;
 
 namespace EmoteService.Handlers.Suggestions;
 
-public class EmoteSuggestionMessageDeletedHandler(IServiceProvider serviceProvider) : EventHandlerBaseWithDb<EmoteServiceContext>(serviceProvider)
+public class EmoteSuggestionMessageDeletedHandler(EmoteServiceContext dbContext, IServiceProvider serviceProvider) : EventHandlerBaseWithDb<EmoteServiceContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(EmoteSuggestionMessageDeletedPayload message, CancellationToken cancellationToken)
     {

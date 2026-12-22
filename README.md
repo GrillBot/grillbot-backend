@@ -101,6 +101,32 @@ then a Discord error notification and an audit log entry, then Wolverine's error
 queue. Throw `TransientMessageException` when a retry is expected and the
 notification should be skipped.
 
+### Inbox and outbox
+
+With `AsyncMessaging:Durable` a service keeps received and published messages in its own
+database (schema `wolverine`, created and updated by Wolverine at startup, not by EF Core
+migrations). The handler's data, the messages it publishes and the mark that the message
+was handled are then committed in one transaction, so a crash loses nothing, a message
+delivered twice is handled once (within an hour) and publishing survives a RabbitMQ outage.
+The default is off; ImageProcessingService, IdentityService and the bot do not use it.
+
+- **A handler takes its `DbContext` as a constructor parameter** and passes it to
+  `EventHandlerBaseWithDb`. Wolverine opens the transaction only when it sees the context
+  there; without it, data and messages are silently saved separately.
+- **Do not open or commit a transaction in a handler.** Wolverine also calls
+  `SaveChangesAsync` after the handler, so a handler that gives up must not leave changed
+  entities behind. One that has to manage its own transaction is marked `[NonTransactional]`
+  and uses `MessageOutbox` (`SetUnverifyHandler`).
+- **API actions that save data and publish messages use `MessageOutbox<TContext>`.** It
+  sends the messages only after the data is committed. A lone message without data can go
+  through `IMessageBus`.
+- Service databases have no `EnableRetryOnFailure`, which does not work with these
+  transactions. Wolverine retries message handlers; API requests fail with a 500 while
+  PostgreSQL restarts.
+- The database account must be allowed to create the schema. Before turning the setting off
+  again, `wolverine_incoming_envelopes` must have no unhandled rows and
+  `wolverine_outgoing_envelopes` must be empty, because nothing reads them afterwards.
+
 ### Archivation
 
 The audit log and the unverify log are archived by one bot job, `ArchivationJob`,
@@ -312,7 +338,7 @@ ImageProcessingService, which has neither — ships nothing and is left alone.
 | Section | Validated | Where |
 |---|---|---|
 | `RabbitMQ` | `Hostname`, `Username`, `Password` | every host |
-| `AsyncMessaging` | `QueueName` is present and is a key in `docker/deployables.json`; the listener counts, timeouts and retry cooldowns are positive | every host |
+| `AsyncMessaging` | `QueueName` is present and is a key in `docker/deployables.json`; `RetryCooldowns` has at least one delay and none is negative; the number of lanes, prefetch count and timeouts are valid | every host |
 | `ConnectionStrings` | `Default` (`BotToken` stays optional — an empty one deliberately turns a service's Discord client off) | every host declaring the section |
 | `Redis` | `Endpoint` (`Password` optional) | every host declaring the section |
 | `Discord` | `Token` | the bot |
@@ -342,7 +368,7 @@ applicable, `Redis:Endpoint`/`Redis:Password` and `Services:<Name>:Api`.
 
 Broker credentials stay in `RabbitMQ:*`. The Wolverine tuning lives next to it in
 the `AsyncMessaging` block of each `appsettings.json` — queue name, number of lanes,
-retry cooldowns, dead-letter expiration. `AsyncMessaging:QueueName` must equal the
+inbox/outbox (`Durable`), retry cooldowns, dead-letter expiration. `AsyncMessaging:QueueName` must equal the
 application's key in `docker/deployables.json`; startup fails fast if it does not
 (checked both while Wolverine is configured and by the startup validation above,
 through the same validator).

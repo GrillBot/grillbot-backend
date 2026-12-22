@@ -6,8 +6,9 @@ using GrillBot.Contracts.Points.Events;
 namespace PointsService.Handlers.UserRecalculation;
 
 public partial class UserRecalculationHandler(
+    PointsServiceContext dbContext,
     IServiceProvider serviceProvider
-) : BasePointsEvent(serviceProvider)
+) : BasePointsEvent(dbContext, serviceProvider)
 {
     public async Task HandleAsync(UserRecalculationPayload message, CancellationToken cancellationToken)
     {

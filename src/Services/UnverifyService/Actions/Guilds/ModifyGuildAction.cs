@@ -2,16 +2,16 @@ using GrillBot.Core.Extensions;
 using GrillBot.Contracts.Unverify.Events;
 using GrillBot.Core.Infrastructure.Actions;
 using GrillBot.Services.Common.Infrastructure.Api;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using UnverifyService.Core.Entity;
 using GrillBot.Contracts.Unverify.Responses.Guilds;
-using Wolverine;
 
 
 namespace UnverifyService.Actions.Guilds;
 
 public class ModifyGuildAction(
     IServiceProvider serviceProvider,
-    IMessageBus _rabbitPublisher
+    MessageOutbox<UnverifyContext> _outbox
 ) : ApiAction<GetGuildInfoAction, UnverifyContext>(serviceProvider)
 {
     public override async Task<ApiResult> ProcessAsync()
@@ -33,8 +33,12 @@ public class ModifyGuildAction(
         }
 
         guildEntity.MuteRoleId = request.MuteRoleId.ToUlong();
-        await ContextHelper.SaveChangesAsync(CancellationToken);
-        await _rabbitPublisher.PublishAsync(new RecalculateMetricsMessage());
+        await _outbox.SaveAndPublishAsync(async () =>
+        {
+            await ContextHelper.SaveChangesAsync(CancellationToken);
+            return [new RecalculateMetricsMessage()];
+        }, CancellationToken);
+
 
         return await ExecuteParentAction([guildId]);
     }

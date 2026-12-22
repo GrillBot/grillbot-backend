@@ -8,8 +8,9 @@ using GrillBot.Contracts.Searching.Events.Users;
 namespace SearchingService.Handlers;
 
 public class SynchronizationEventHandler(
+    SearchingServiceContext dbContext,
     IServiceProvider serviceProvider
-) : EventHandlerBaseWithDb<SearchingServiceContext>(serviceProvider)
+) : EventHandlerBaseWithDb<SearchingServiceContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(SynchronizationPayload message, CancellationToken cancellationToken)
     {

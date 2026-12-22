@@ -7,8 +7,9 @@ using GrillBot.Contracts.Points.Events;
 namespace PointsService.Handlers;
 
 public class CreateTransactionViaAdminEventHandler(
+    PointsServiceContext dbContext,
     IServiceProvider serviceProvider
-) : CreateTransactionBaseEventHandler<CreateTransactionAdminPayload>(serviceProvider)
+) : CreateTransactionBaseEventHandler<CreateTransactionAdminPayload>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(CreateTransactionAdminPayload message, CancellationToken cancellationToken)
     {

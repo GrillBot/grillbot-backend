@@ -9,9 +9,10 @@ using Microsoft.Extensions.Caching.Distributed;
 namespace InviteService.Handlers;
 
 public class InviteCreatedEventHandler(
+    InviteContext dbContext,
     IServiceProvider serviceProvider,
     IDistributedCache _cache
-) : EventHandlerBaseWithDb<InviteContext>(serviceProvider)
+) : EventHandlerBaseWithDb<InviteContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(InviteCreatedPayload message, CancellationToken cancellationToken)
     {

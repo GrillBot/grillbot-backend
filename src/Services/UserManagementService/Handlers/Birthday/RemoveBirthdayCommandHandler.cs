@@ -1,9 +1,10 @@
 using GrillBot.Contracts.UserManagement.Commands;
+using UserManagementService.Core.Entity;
 using Wolverine;
 
 namespace UserManagementService.Handlers.Birthday;
 
-public class RemoveBirthdayCommandHandler(IServiceProvider serviceProvider) : BirthdayCommandHandlerBase(serviceProvider)
+public class RemoveBirthdayCommandHandler(UserManagementContext dbContext, IServiceProvider serviceProvider) : BirthdayCommandHandlerBase(dbContext, serviceProvider)
 {
     public async Task HandleAsync(RemoveBirthdayCommand command, Envelope envelope, CancellationToken cancellationToken)
     {

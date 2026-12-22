@@ -13,8 +13,9 @@ namespace UnverifyService.Handlers;
 /// opens with <see cref="TryGetCurrentUserAsync"/> instead.
 /// </summary>
 public abstract class UnverifyServiceBaseHandler(
+    UnverifyContext dbContext,
     IServiceProvider serviceProvider
-) : EventHandlerBaseWithDb<UnverifyContext>(serviceProvider)
+) : EventHandlerBaseWithDb<UnverifyContext>(dbContext, serviceProvider)
 {
     /// <summary>
     /// Resolves the caller from the envelope. Returns null and records the unauthorized attempt

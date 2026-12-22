@@ -6,7 +6,7 @@ using GrillBot.Contracts.Message.Events.Channels;
 
 namespace MessageService.Handlers;
 
-public class SynchronizationEventHandler(IServiceProvider serviceProvider) : EventHandlerBaseWithDb<MessageContext>(serviceProvider)
+public class SynchronizationEventHandler(MessageContext dbContext, IServiceProvider serviceProvider) : EventHandlerBaseWithDb<MessageContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(SynchronizationPayload message, CancellationToken cancellationToken)
     {

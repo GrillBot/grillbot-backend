@@ -30,19 +30,26 @@ public class AsyncMessagingOptions
     /// </summary>
     public ushort? PrefetchCount { get; set; }
 
+    /// <summary>
+    /// Keeps received and published messages in the application's own PostgreSQL database
+    /// ("ConnectionStrings:Default", schema "wolverine") until they are handled or sent, so neither a crash
+    /// nor a broker outage loses them, and a message delivered twice is handled once.
+    /// <para>
+    /// Before turning it off again, the "wolverine" incoming and outgoing tables must be empty: nothing
+    /// reads them afterwards.
+    /// </para>
+    /// </summary>
+    public bool Durable { get; set; }
+
     public TimeSpan DefaultExecutionTimeout { get; set; } = TimeSpan.FromHours(4);
 
     public TimeSpan DeadLetterQueueExpiration { get; set; } = TimeSpan.FromDays(14);
 
     /// <summary>
-    /// Inline retry delays applied before a message is moved to the error queue.
+    /// Inline retry delays applied before a message is moved to the error queue. Required: a default here
+    /// would not be replaced by the configured delays, .NET appends those to it.
     /// </summary>
-    public TimeSpan[] RetryCooldowns { get; set; } =
-    [
-        TimeSpan.FromSeconds(1),
-        TimeSpan.FromSeconds(5),
-        TimeSpan.FromSeconds(30)
-    ];
+    public TimeSpan[] RetryCooldowns { get; set; } = [];
 
     public bool PurgeOnStartup { get; set; }
 }

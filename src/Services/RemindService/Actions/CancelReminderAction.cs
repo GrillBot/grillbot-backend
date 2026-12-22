@@ -3,13 +3,13 @@ using GrillBot.Contracts.AuditLog.Events.Create;
 using GrillBot.Core.Infrastructure.Actions;
 using GrillBot.Core.Managers.Performance;
 using GrillBot.Services.Common.Infrastructure.Api;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using RemindService.Core.Entity;
 using GrillBot.Contracts.Remind.Events;
 using GrillBot.Contracts.Remind.Requests;
 using RemindService.Options;
-using Wolverine;
 
 
 namespace RemindService.Actions;
@@ -17,7 +17,7 @@ namespace RemindService.Actions;
 public class CancelReminderAction(
     ICounterManager counterManager,
     RemindServiceContext dbContext,
-    IMessageBus _publisher
+    MessageOutbox<RemindServiceContext> _outbox
 ) : ApiAction<RemindServiceContext>(counterManager, dbContext)
 {
     public override async Task<ApiResult> ProcessAsync()
@@ -30,9 +30,18 @@ public class CancelReminderAction(
         if (!modelState.IsValid)
             return ApiResult.BadRequest(new ValidationProblemDetails(modelState));
 
-        await WriteToAuditLogAsync(remind!, request);
-        await NotifyUserIfPossibleAsync(remind!, request);
-        await ContextHelper.SaveChangesAsync();
+        await _outbox.SaveAndPublishAsync(async () =>
+        {
+            var messages = new List<object> { CreateAuditLogMessage(remind!, request) };
+
+            if (request.NotifyUser)
+                messages.Add(new SendRemindNotificationPayload(request.RemindId, true));
+            else
+                FinishWithoutNotification(remind!);
+
+            await ContextHelper.SaveChangesAsync();
+            return messages;
+        });
 
         return ApiResult.Ok();
     }
@@ -62,20 +71,13 @@ public class CancelReminderAction(
         return modelState;
     }
 
-    private Task NotifyUserIfPossibleAsync(RemindMessage message, CancelReminderRequest request)
+    private static void FinishWithoutNotification(RemindMessage message)
     {
-        if (!request.NotifyUser)
-        {
-            message.IsSendInProgress = false;
-            message.NotificationMessageId = AppOptions.FinishedUnsentMessageId;
-            return Task.CompletedTask;
-        }
-
-        var payload = new SendRemindNotificationPayload(request.RemindId, true);
-        return _publisher.PublishAsync(payload).AsTask();
+        message.IsSendInProgress = false;
+        message.NotificationMessageId = AppOptions.FinishedUnsentMessageId;
     }
 
-    private Task WriteToAuditLogAsync(RemindMessage message, CancelReminderRequest request)
+    private static CreateItemsMessage CreateAuditLogMessage(RemindMessage message, CancelReminderRequest request)
     {
         var messageTemplate = request.NotifyUser ?
             "The reminder with ID {0} has been canceled. A notification was sent to the user upon cancellation." :
@@ -91,6 +93,6 @@ public class CancelReminderAction(
             }
         };
 
-        return _publisher.PublishAsync(new CreateItemsMessage(logRequest)).AsTask();
+        return new CreateItemsMessage(logRequest);
     }
 }

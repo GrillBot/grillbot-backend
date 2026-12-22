@@ -1,11 +1,13 @@
 using GrillBot.Core.Infrastructure.Auth;
 using GrillBot.Contracts.UserManagement.Events;
+using UserManagementService.Core.Entity;
 
 namespace UserManagementService.Handlers.Infractions;
 
 public class UnverifyModifyEventHandler(
+    UserManagementContext dbContext,
     IServiceProvider serviceProvider
-) : BaseInfractionHandler(serviceProvider)
+) : BaseInfractionHandler(dbContext, serviceProvider)
 {
     public async Task HandleAsync(UnverifyModifyPayload message, CancellationToken cancellationToken)
     {

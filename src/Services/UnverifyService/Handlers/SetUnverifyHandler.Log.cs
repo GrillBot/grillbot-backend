@@ -63,12 +63,9 @@ public partial class SetUnverifyHandler
         return entity;
     }
 
-    private Task NotifyInfractionsAsync(UnverifySession session, UnverifyLogItem logItem, ICurrentUserProvider currentUser, CancellationToken cancellationToken = default)
+    private static UnverifyPayload CreateInfraction(UnverifySession session, UnverifyLogItem logItem, ICurrentUserProvider currentUser)
     {
-        if (session.IsSelfUnverify)
-            return Task.CompletedTask;
-
-        var payload = new UnverifyPayload(
+        return new UnverifyPayload(
             session.StartAtUtc,
             session.Reason ?? "",
             session.TargetUser.GuildId,
@@ -77,7 +74,5 @@ public partial class SetUnverifyHandler
             session.EndAtUtc,
             logItem.LogNumber
         );
-
-        return Publisher.PublishAsync(payload).AsTask();
     }
 }

@@ -12,10 +12,11 @@ using GrillBot.Contracts.Points.Events;
 namespace PointsService.Handlers;
 
 public class CreateTransactionEventHandler(
+    PointsServiceContext dbContext,
     IServiceProvider serviceProvider,
     IOptions<AppOptions> _options,
     IRandomManager _randomManager
-) : CreateTransactionBaseEventHandler<CreateTransactionPayload>(serviceProvider)
+) : CreateTransactionBaseEventHandler<CreateTransactionPayload>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(CreateTransactionPayload message, CancellationToken cancellationToken)
     {

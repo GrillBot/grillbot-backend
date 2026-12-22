@@ -6,8 +6,8 @@ using UnverifyService.Core.Entity;
 
 namespace UnverifyService.Handlers;
 
-public class SynchronizationHandler(IServiceProvider serviceProvider)
-    : EventHandlerBaseWithDb<UnverifyContext>(serviceProvider)
+public class SynchronizationHandler(UnverifyContext dbContext, IServiceProvider serviceProvider)
+    : EventHandlerBaseWithDb<UnverifyContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(SynchronizationMessage message, CancellationToken cancellationToken)
     {

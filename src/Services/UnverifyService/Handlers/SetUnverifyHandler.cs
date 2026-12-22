@@ -1,5 +1,7 @@
 using GrillBot.Contracts.AuditLog.Enums;
 using GrillBot.Contracts.Unverify.Events;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
+using UnverifyService.Core.Entity;
 using UnverifyService.Models;
 using GrillBot.Contracts.AuditLog.Events.Create;
 using Discord;
@@ -12,14 +14,25 @@ using UnverifyService.Actions;
 using GrillBot.Contracts.Unverify;
 using GrillBot.Core.AsyncMessaging.Errors;
 using Wolverine;
+using Wolverine.Attributes;
 
 namespace UnverifyService.Handlers;
 
+/// <summary>
+/// Removes a user's roles and channel permissions on Discord and records the unverify.
+/// <para>
+/// It runs in its own transaction instead of Wolverine's, because it has to give the access back when that
+/// transaction cannot be committed.
+/// </para>
+/// </summary>
+[NonTransactional]
 public partial class SetUnverifyHandler(
+    UnverifyContext dbContext,
     IServiceProvider serviceProvider,
     CheckUnverifyRequirementsAction _unverifyCheck,
-    DiscordManager _discordManager
-) : UnverifyServiceBaseHandler(serviceProvider)
+    DiscordManager _discordManager,
+    MessageOutbox<UnverifyContext> _outbox
+) : UnverifyServiceBaseHandler(dbContext, serviceProvider)
 {
     private static readonly JsonSerializerOptions _serializerOptions = new() { WriteIndented = false };
 
@@ -36,42 +49,33 @@ public partial class SetUnverifyHandler(
         var session = await CreateSessionAsync(message, cancellationToken);
         if (message.Request.TestRun)
         {
-            await RecalculateMetricsAsync(cancellationToken);
-            await SendUnverifyMessageToChannelAsync(session, message, currentUser, cancellationToken);
+            await Publisher.PublishAsync(new RecalculateMetricsMessage());
+            await Publisher.PublishAsync(await CreateChannelMessageAsync(session, message, currentUser, cancellationToken));
             return;
         }
 
-        var dbStrategy = DbContext.Database.CreateExecutionStrategy();
-        await dbStrategy.ExecuteAsync(async cancelToken =>
+        var accessChanged = false;
+
+        try
         {
-            await using var transaction = await DbContext.Database.BeginTransactionAsync(cancelToken);
-
-            var logItem = await LogUnverifyAsync(session, currentUser, cancelToken);
-            await NotifyInfractionsAsync(session, logItem, currentUser, cancelToken);
-
-            try
+            await _outbox.SaveAndPublishAsync(async () =>
             {
-                await ProcessUnverifySetAsync(session, logItem, cancelToken);
-                await SendSuccessSetDMAsync(session, cancelToken);
-                await SendUnverifyMessageToChannelAsync(session, message, currentUser, cancelToken);
+                var logItem = await LogUnverifyAsync(session, currentUser, cancellationToken);
 
-                await transaction.CommitAsync(cancelToken);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex, "An error occured while removing access to {FullName}", session.TargetUser.GetFullName());
-                await RollbackAccessAsync(session, cancelToken);
-                await transaction.RollbackAsync(cancelToken);
+                accessChanged = true;
+                await ProcessUnverifySetAsync(session, logItem, cancellationToken);
 
-                // The access was rolled back, so the whole message can be safely replayed.
-                throw new TransientMessageException("Unable to remove access, the unverify will be retried.", ex);
-            }
-            finally
-            {
-                if (!cancellationToken.IsCancellationRequested)
-                    await RecalculateMetricsAsync(cancellationToken);
-            }
-        }, cancellationToken);
+                return await CreateNotificationsAsync(session, logItem, message, currentUser, cancellationToken);
+            }, cancellationToken);
+        }
+        catch (Exception ex) when (accessChanged)
+        {
+            Logger.LogError(ex, "An error occured while removing access to {FullName}", session.TargetUser.GetFullName());
+            await RollbackAccessAsync(session, cancellationToken);
+
+            // The access was rolled back, so the whole message can be safely replayed.
+            throw new TransientMessageException("Unable to remove access, the unverify will be retried.", ex);
+        }
     }
 
     private async Task<bool> CheckUnverifyRequirementsAsync(SetUnverifyMessage message, ICurrentUserProvider currentUser, CancellationToken cancellationToken = default)
@@ -203,7 +207,4 @@ public partial class SetUnverifyHandler(
             }
         }
     }
-
-    private Task RecalculateMetricsAsync(CancellationToken cancellationToken = default)
-        => Publisher.PublishAsync(new RecalculateMetricsMessage()).AsTask();
 }

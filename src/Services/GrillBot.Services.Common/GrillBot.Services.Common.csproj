@@ -5,6 +5,7 @@
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
 		<PackageReference Include="Discord.Net" />
 		<PackageReference Include="Swashbuckle.AspNetCore" />
+		<PackageReference Include="WolverineFx.EntityFrameworkCore" />
 	</ItemGroup>
 
 	<ItemGroup>

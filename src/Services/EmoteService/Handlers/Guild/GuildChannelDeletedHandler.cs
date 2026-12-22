@@ -5,7 +5,7 @@ using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 
 namespace EmoteService.Handlers.Guild;
 
-public class GuildChannelDeletedHandler(IServiceProvider serviceProvider) : EventHandlerBaseWithDb<EmoteServiceContext>(serviceProvider)
+public class GuildChannelDeletedHandler(EmoteServiceContext dbContext, IServiceProvider serviceProvider) : EventHandlerBaseWithDb<EmoteServiceContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(GuildChannelDeletedPayload message, CancellationToken cancellationToken)
     {

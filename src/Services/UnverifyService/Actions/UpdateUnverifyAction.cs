@@ -6,6 +6,7 @@ using GrillBot.Contracts.Bot;
 using GrillBot.Contracts.Bot.Events.Messages;
 using GrillBot.Services.Common.Discord;
 using GrillBot.Services.Common.Infrastructure.Api;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using UnverifyService.Core.Entity;
@@ -13,14 +14,13 @@ using UnverifyService.Core.Entity.Logs;
 using GrillBot.Contracts.Unverify.Enums;
 using GrillBot.Contracts.Unverify.Requests;
 using GrillBot.Contracts.UserManagement.Events;
-using Wolverine;
 
 
 namespace UnverifyService.Actions;
 
 public class UpdateUnverifyAction(
     IServiceProvider serviceProvider,
-    IMessageBus _rabbitPublisher,
+    MessageOutbox<UnverifyContext> _outbox,
     DiscordManager _discordManager
 ) : ApiAction<UnverifyContext>(serviceProvider)
 {
@@ -48,10 +48,19 @@ public class UpdateUnverifyAction(
         unverify.StartAtUtc = logItem.UpdateOperation!.NewStartAtUtc;
         unverify.EndAtUtc = logItem.UpdateOperation.NewEndAtUtc;
 
-        await ContextHelper.SaveChangesAsync(CancellationToken);
-        await NotifyInfractionsAsync(unverify);
-        await SendUserNotificationAsync(unverify, logItem);
-        await RecalculateMetricsAsync();
+        var userNotification = await CreateUserNotificationAsync(unverify, logItem);
+        await _outbox.SaveAndPublishAsync(async () =>
+        {
+            await ContextHelper.SaveChangesAsync(CancellationToken);
+
+            return
+            [
+                new UnverifyModifyPayload(unverify.LogItem.LogNumber, unverify.EndAtUtc),
+                userNotification,
+                new RecalculateMetricsMessage()
+            ];
+        }, CancellationToken);
+
         return await CreateResultAsync(unverify, logItem);
     }
 
@@ -91,13 +100,7 @@ public class UpdateUnverifyAction(
         return logItem;
     }
 
-    private Task NotifyInfractionsAsync(ActiveUnverify unverify)
-    {
-        var payload = new UnverifyModifyPayload(unverify.LogItem.LogNumber, unverify.EndAtUtc);
-        return _rabbitPublisher.PublishAsync(payload).AsTask();
-    }
-
-    private async Task SendUserNotificationAsync(ActiveUnverify unverify, UnverifyLogItem updateLogItem)
+    private async Task<DiscordSendMessagePayload> CreateUserNotificationAsync(ActiveUnverify unverify, UnverifyLogItem updateLogItem)
     {
         var guild = await _discordManager.GetGuildAsync(unverify.LogItem.GuildId, cancellationToken: CancellationToken);
         var userQuery = ContextHelper.DbContext.Users.Where(o => o.Id == unverify.LogItem.ToUserId).Select(o => o.Language ?? "cs");
@@ -126,7 +129,7 @@ public class UpdateUnverifyAction(
         );
 
         payload.WithLocalization(locale: userLocale);
-        await _rabbitPublisher.PublishAsync(payload);
+        return payload;
     }
 
     private async Task<ApiResult> CreateResultAsync(ActiveUnverify unverify, UnverifyLogItem updateLogItem)
@@ -148,7 +151,4 @@ public class UpdateUnverifyAction(
 
         return ApiResult.Ok(new LocalizedMessageContent(localizationKey, [.. localizationArgs]));
     }
-
-    private Task RecalculateMetricsAsync()
-        => _rabbitPublisher.PublishAsync(new RecalculateMetricsMessage()).AsTask();
 }

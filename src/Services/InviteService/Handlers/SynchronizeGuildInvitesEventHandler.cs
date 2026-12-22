@@ -17,13 +17,14 @@ using StackExchange.Redis;
 namespace InviteService.Handlers;
 
 public class SynchronizeGuildInvitesEventHandler(
+    InviteContext dbContext,
     IServiceProvider serviceProvider,
     IServer _redisServer,
     IDatabase _redisDatabase,
     DiscordManager _discordManager,
     IDistributedCache _cache,
     ILogger<SynchronizeGuildInvitesEventHandler> _logger
-) : EventHandlerBaseWithDb<InviteContext>(serviceProvider)
+) : EventHandlerBaseWithDb<InviteContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(SynchronizeGuildInvitesPayload message, Envelope envelope, CancellationToken cancellationToken)
     {

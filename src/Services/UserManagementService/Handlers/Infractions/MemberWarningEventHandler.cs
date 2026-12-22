@@ -3,15 +3,17 @@ using GrillBot.Core.Infrastructure.Auth;
 using GrillBot.Contracts.Bot.Events.Messages;
 using GrillBot.Contracts.Bot.Events.Messages.Embeds;
 using GrillBot.Services.Common.Discord;
+using UserManagementService.Core.Entity;
 using UserManagementService.Core.Entity.Infractions;
 using GrillBot.Contracts.UserManagement.Events;
 
 namespace UserManagementService.Handlers.Infractions;
 
 public class MemberWarningEventHandler(
+    UserManagementContext dbContext,
     IServiceProvider serviceProvider,
     DiscordManager _discordManager
-) : BaseInfractionHandler(serviceProvider)
+) : BaseInfractionHandler(dbContext, serviceProvider)
 {
     public async Task HandleAsync(MemberWarningPayload message, CancellationToken cancellationToken)
     {

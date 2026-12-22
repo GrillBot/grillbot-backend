@@ -4,7 +4,7 @@ using Wolverine;
 
 namespace UserManagementService.Handlers.Birthday;
 
-public class SetBirthdayCommandHandler(IServiceProvider serviceProvider) : BirthdayCommandHandlerBase(serviceProvider)
+public class SetBirthdayCommandHandler(UserManagementContext dbContext, IServiceProvider serviceProvider) : BirthdayCommandHandlerBase(dbContext, serviceProvider)
 {
     public async Task HandleAsync(SetBirthdayCommand command, Envelope envelope, CancellationToken cancellationToken)
     {

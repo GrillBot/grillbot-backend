@@ -5,7 +5,7 @@ using EmoteService.Extensions.QueryExtensions;
 using GrillBot.Core.Infrastructure.Actions;
 using GrillBot.Core.Managers.Performance;
 using GrillBot.Services.Common.Infrastructure.Api;
-using Wolverine;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 
 
 namespace EmoteService.Actions.Statistics;
@@ -13,7 +13,7 @@ namespace EmoteService.Actions.Statistics;
 public class DeleteStatisticsAction(
     ICounterManager counterManager,
     EmoteServiceContext dbContext,
-    IMessageBus _rabbitPublisher
+    MessageOutbox<EmoteServiceContext> _outbox
 ) : ApiAction<EmoteServiceContext>(counterManager, dbContext)
 {
     public override async Task<ApiResult> ProcessAsync()
@@ -29,15 +29,17 @@ public class DeleteStatisticsAction(
         if (!string.IsNullOrEmpty(userId))
             statisticsQuery = statisticsQuery.Where(o => o.UserId == userId);
 
-        var deletedRows = await ContextHelper.ExecuteBatchDeleteAsync(statisticsQuery);
-        if (deletedRows == 0)
-            return ApiResult.NotFound();
+        var deletedRows = 0;
+        await _outbox.SaveAndPublishAsync(async () =>
+        {
+            deletedRows = await ContextHelper.ExecuteBatchDeleteAsync(statisticsQuery);
+            return deletedRows == 0 ? [] : [CreateAuditLogMessage(emote.ToString(), deletedRows, guildId, userId)];
+        });
 
-        await WriteToAuditLogAsync(emote.ToString(), deletedRows, guildId, userId);
-        return ApiResult.Ok(deletedRows);
+        return deletedRows == 0 ? ApiResult.NotFound() : ApiResult.Ok(deletedRows);
     }
 
-    private Task WriteToAuditLogAsync(string emoteId, int deletedRows, string guildId, string? userId)
+    private CreateItemsMessage CreateAuditLogMessage(string emoteId, int deletedRows, string guildId, string? userId)
     {
         var logRequest = new LogRequest(LogType.Info, DateTime.UtcNow, guildId, CurrentUser.Id, null, null)
         {
@@ -49,6 +51,6 @@ public class DeleteStatisticsAction(
             }
         };
 
-        return _rabbitPublisher.PublishAsync(new CreateItemsMessage(logRequest)).AsTask();
+        return new CreateItemsMessage(logRequest);
     }
 }

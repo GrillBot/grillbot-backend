@@ -1,10 +1,10 @@
+using EmoteService.Core.Entity;
 using GrillBot.Contracts.Emote.Events.Suggestions;
-using GrillBot.Core.Infrastructure.Auth;
 using GrillBot.Contracts.Bot.Events.Messages;
 
 namespace EmoteService.Handlers.Suggestions;
 
-public class EmoteSuggestionApprovalChangeHandler(IServiceProvider serviceProvider) : EmoteSuggestionHandlerBase(serviceProvider)
+public class EmoteSuggestionApprovalChangeHandler(EmoteServiceContext dbContext, IServiceProvider serviceProvider) : EmoteSuggestionHandlerBase(dbContext, serviceProvider)
 {
     public async Task HandleAsync(EmoteSuggestionApprovalChangePayload message, CancellationToken cancellationToken)
     {

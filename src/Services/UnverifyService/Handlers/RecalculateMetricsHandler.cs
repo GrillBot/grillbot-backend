@@ -9,10 +9,11 @@ using UnverifyService.Telemetry;
 namespace UnverifyService.Handlers;
 
 public class RecalculateMetricsHandler(
+    UnverifyContext dbContext,
     IServiceProvider serviceProvider,
     UnverifyTelemetryCollector _collector,
     UnverifyLogRetention _retention
-) : EventHandlerBaseWithDb<UnverifyContext>(serviceProvider)
+) : EventHandlerBaseWithDb<UnverifyContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(RecalculateMetricsMessage _, CancellationToken cancellationToken)
     {

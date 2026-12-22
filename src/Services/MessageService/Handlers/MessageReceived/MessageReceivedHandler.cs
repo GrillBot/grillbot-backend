@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MessageService.Handlers.MessageReceived;
 
-public partial class MessageReceivedHandler(IServiceProvider serviceProvider) : EventHandlerBaseWithDb<MessageContext>(serviceProvider)
+public partial class MessageReceivedHandler(MessageContext dbContext, IServiceProvider serviceProvider) : EventHandlerBaseWithDb<MessageContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(MessageReceivedPayload message, CancellationToken cancellationToken)
     {

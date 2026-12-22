@@ -6,8 +6,9 @@ using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 namespace EmoteService.Handlers;
 
 public class SynchronizeEmotesEventHandler(
+    EmoteServiceContext dbContext,
     IServiceProvider serviceProvider
-) : EventHandlerBaseWithDb<EmoteServiceContext>(serviceProvider)
+) : EventHandlerBaseWithDb<EmoteServiceContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(SynchronizeEmotesPayload message, CancellationToken cancellationToken)
     {

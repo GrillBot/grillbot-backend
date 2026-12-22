@@ -14,11 +14,12 @@ namespace UnverifyService.Handlers.Archivation;
 /// file, so memory use is bounded by <see cref="ArchivationOptions.ReadPageSize"/>, not by the size of the archive.
 /// </summary>
 public partial class StartLogArchivationHandler(
+    UnverifyContext dbContext,
     IServiceProvider serviceProvider,
     UnverifyLogRetention _retention,
     SharedFileStorage _sharedStorage,
     IOptions<AppOptions> _options
-) : EventHandlerBaseWithDb<UnverifyContext>(serviceProvider)
+) : EventHandlerBaseWithDb<UnverifyContext>(dbContext, serviceProvider)
 {
     /// <summary>Prefix of the archive files in the shared storage.</summary>
     public const string SharedFilePrefix = "Unverify";

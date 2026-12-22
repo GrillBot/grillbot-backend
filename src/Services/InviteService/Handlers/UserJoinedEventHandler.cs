@@ -18,11 +18,12 @@ using StackExchange.Redis;
 namespace InviteService.Handlers;
 
 public class UserJoinedEventHandler(
+    InviteContext dbContext,
     IServiceProvider serviceProvider,
     DiscordManager _discordManager,
     IServer _redisServer,
     IDistributedCache _cache
-) : EventHandlerBaseWithDb<InviteContext>(serviceProvider)
+) : EventHandlerBaseWithDb<InviteContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(UserJoinedPayload message, CancellationToken cancellationToken)
     {

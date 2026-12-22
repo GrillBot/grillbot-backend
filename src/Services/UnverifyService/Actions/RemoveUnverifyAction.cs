@@ -1,5 +1,7 @@
 using GrillBot.Contracts.AuditLog.Enums;
 using GrillBot.Contracts.Unverify.Events;
+using GrillBot.Core.AsyncMessaging.Extensions;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using UnverifyService.Models;
 using GrillBot.Contracts.AuditLog.Events.Create;
 using Discord;
@@ -25,7 +27,8 @@ namespace UnverifyService.Actions;
 public class RemoveUnverifyAction(
     IServiceProvider serviceProvider,
     DiscordManager _discordManager,
-    IMessageBus _rabbitPublisher
+    IMessageBus _rabbitPublisher,
+    MessageOutbox<UnverifyContext> _outbox
 ) : ApiAction<UnverifyContext>(serviceProvider)
 {
     public override async Task<ApiResult> ProcessAsync()
@@ -54,9 +57,6 @@ public class RemoveUnverifyAction(
 
             if (!isForceRemove)
             {
-                if (!isAutoRemove)
-                    await NotifyInfractionsAsync(unverify);
-
                 if (
                     session.MutedRole is not null &&
                     session.TargetUser.RoleIds.Contains(session.MutedRole.Id) &&
@@ -71,10 +71,16 @@ public class RemoveUnverifyAction(
                 await session.TargetUser.AddRolesAsync(session.RolesToRemove, new() { CancelToken = CancellationToken });
             }
 
+            var notifications = CreateNotifications(session, unverify, isAutoRemove, isForceRemove);
+
             try
             {
-                ContextHelper.DbContext.Remove(unverify);
-                await ContextHelper.SaveChangesAsync(CancellationToken);
+                await _outbox.SaveAndPublishAsync(async () =>
+                {
+                    ContextHelper.DbContext.Remove(unverify);
+                    await ContextHelper.SaveChangesAsync(CancellationToken);
+                    return notifications;
+                }, CancellationToken);
             }
             catch (DbUpdateConcurrencyException ex)
             {
@@ -87,13 +93,11 @@ public class RemoveUnverifyAction(
                     )
                 };
 
+                // Something else has removed the unverify meanwhile, so the notifications are still true.
                 await _rabbitPublisher.PublishAsync(new CreateItemsMessage(logRequest));
+                await _rabbitPublisher.PublishAllAsync(notifications);
             }
 
-            if (isAutoRemove)
-                return CreateSuccessResponse(session);
-
-            await SendNotificationToUserAsync(session);
             return CreateSuccessResponse(session);
         }
         catch (Exception ex) when (!isAutoRemove)
@@ -198,10 +202,17 @@ public class RemoveUnverifyAction(
         await ContextHelper.SaveChangesAsync(CancellationToken);
     }
 
-    private Task NotifyInfractionsAsync(ActiveUnverify unverify)
+    private static List<object> CreateNotifications(UnverifySession session, ActiveUnverify unverify, bool isAutoRemove, bool isForceRemove)
     {
-        var payload = new UnverifyModifyPayload(unverify.LogItem.LogNumber, DateTime.UtcNow);
-        return _rabbitPublisher.PublishAsync(payload).AsTask();
+        var result = new List<object>();
+        if (isAutoRemove)
+            return result;
+
+        if (!isForceRemove)
+            result.Add(new UnverifyModifyPayload(unverify.LogItem.LogNumber, DateTime.UtcNow));
+
+        result.Add(CreateUserNotification(session));
+        return result;
     }
 
     private static ApiResult CreateSuccessResponse(UnverifySession session)
@@ -215,7 +226,7 @@ public class RemoveUnverifyAction(
         );
     }
 
-    private Task SendNotificationToUserAsync(UnverifySession session)
+    private static DiscordSendMessagePayload CreateUserNotification(UnverifySession session)
     {
         var message = new DiscordSendMessagePayload(
             guildId: null,
@@ -229,7 +240,7 @@ public class RemoveUnverifyAction(
         );
 
         message.WithLocalization(locale: session.TargetUserEntity?.Language ?? "cs");
-        return _rabbitPublisher.PublishAsync(message).AsTask();
+        return message;
     }
 
     private Task RecalculateMetricsAsync()

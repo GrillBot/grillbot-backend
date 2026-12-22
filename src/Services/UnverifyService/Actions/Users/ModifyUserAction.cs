@@ -3,16 +3,16 @@ using GrillBot.Contracts.Unverify.Events;
 using GrillBot.Contracts.AuditLog.Events.Create;
 using GrillBot.Core.Infrastructure.Actions;
 using GrillBot.Services.Common.Infrastructure.Api;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using UnverifyService.Core.Entity;
 using GrillBot.Contracts.Unverify.Requests.Users;
-using Wolverine;
 
 
 namespace UnverifyService.Actions.Users;
 
 public class ModifyUserAction(
     IServiceProvider serviceProvider,
-    IMessageBus _rabbitPublisher
+    MessageOutbox<UnverifyContext> _outbox
 ) : ApiAction<UnverifyContext>(serviceProvider)
 {
     public override async Task<ApiResult> ProcessAsync()
@@ -40,18 +40,16 @@ public class ModifyUserAction(
         userEntity.SelfUnverifyMinimalTime = request.SelfUnverifyMinimalTime;
         userEntity.IsBotAdmin = request.IsBotAdmin;
 
-        var changedRows = await ContextHelper.SaveChangesAsync(CancellationToken);
-
-        if (changedRows > 0)
+        await _outbox.SaveAndPublishAsync(async () =>
         {
-            await NotifyAuditLogAsync(userEntity, oldSelfUnverifyTime);
-            await RecalculateMetricsAsync();
-        }
+            var changedRows = await ContextHelper.SaveChangesAsync(CancellationToken);
+            return changedRows == 0 ? [] : [CreateAuditLogMessage(userEntity, oldSelfUnverifyTime), new RecalculateMetricsMessage()];
+        }, CancellationToken);
 
         return ApiResult.Ok();
     }
 
-    private Task NotifyAuditLogAsync(User userEntity, TimeSpan? oldSelfUnverifyTime)
+    private CreateItemsMessage CreateAuditLogMessage(User userEntity, TimeSpan? oldSelfUnverifyTime)
     {
         var logRequest = new LogRequest(LogType.MemberUpdated, DateTime.UtcNow, null, CurrentUser.Id)
         {
@@ -66,9 +64,6 @@ public class ModifyUserAction(
             }
         };
 
-        return _rabbitPublisher.PublishAsync(new CreateItemsMessage(logRequest)).AsTask();
+        return new CreateItemsMessage(logRequest);
     }
-
-    private Task RecalculateMetricsAsync()
-        => _rabbitPublisher.PublishAsync(new RecalculateMetricsMessage()).AsTask();
 }

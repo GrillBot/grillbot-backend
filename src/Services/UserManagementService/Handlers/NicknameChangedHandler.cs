@@ -11,9 +11,10 @@ using GrillBot.Contracts.UserManagement.Events;
 namespace UserManagementService.Handlers;
 
 public class NicknameChangedHandler(
+    UserManagementContext dbContext,
     IServiceProvider serviceProvider,
     DiscordManager _discordManager
-) : EventHandlerBaseWithDb<UserManagementContext>(serviceProvider)
+) : EventHandlerBaseWithDb<UserManagementContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(NicknameChangedMessage message, CancellationToken cancellationToken)
     {

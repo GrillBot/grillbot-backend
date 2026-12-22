@@ -1,5 +1,6 @@
 using GrillBot.Core.Infrastructure.Actions;
 using GrillBot.Core.Managers.Performance;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,8 @@ namespace PointsService.Actions;
 public class ProcessTransferPointsAction(
     ICounterManager counterManager,
     PointsServiceContext dbContext,
-    IMessageBus publisher
+    IMessageBus publisher,
+    MessageOutbox<PointsServiceContext> _outbox
 ) : ApiAction(counterManager, dbContext, publisher)
 {
     public override async Task<ApiResult> ProcessAsync()
@@ -26,8 +28,12 @@ public class ProcessTransferPointsAction(
         if (validationErrors is not null)
             return new ApiResult(StatusCodes.Status400BadRequest, validationErrors);
 
-        await EnqueueTransactionRequestAsync(request.GuildId, request.FromUserId, -request.Amount);
-        await EnqueueTransactionRequestAsync(request.GuildId, request.ToUserId, request.Amount);
+        // Both sides of the transfer, or neither.
+        await _outbox.SaveAndPublishAsync(() => Task.FromResult<IReadOnlyCollection<object>>(
+        [
+            new CreateTransactionAdminPayload(request.GuildId, request.FromUserId, -request.Amount),
+            new CreateTransactionAdminPayload(request.GuildId, request.ToUserId, request.Amount)
+        ]));
 
         return ApiResult.Ok();
     }
@@ -69,7 +75,4 @@ public class ProcessTransferPointsAction(
         if (user.PointsDisabled)
             modelState.AddModelError(propertyName, "User have disabled points.");
     }
-
-    private Task EnqueueTransactionRequestAsync(string guildId, string userId, int amount)
-        => Publisher.PublishAsync(new CreateTransactionAdminPayload(guildId, userId, amount)).AsTask();
 }

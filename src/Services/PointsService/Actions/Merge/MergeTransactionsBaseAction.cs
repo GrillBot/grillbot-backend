@@ -1,6 +1,8 @@
 using Discord;
+using GrillBot.Contracts.Points.Events;
 using GrillBot.Core.Infrastructure.Actions;
 using GrillBot.Core.Managers.Performance;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using Microsoft.EntityFrameworkCore;
 using PointsService.Core;
 using PointsService.Core.Entity;
@@ -13,7 +15,8 @@ namespace PointsService.Actions.Merge;
 public abstract class MergeTransactionsBaseAction(
     ICounterManager counterManager,
     PointsServiceContext dbContext,
-    IMessageBus publisher
+    IMessageBus publisher,
+    MessageOutbox<PointsServiceContext> _outbox
 ) : ApiAction(counterManager, dbContext, publisher)
 {
     protected abstract Task InitializeAsync();
@@ -37,8 +40,12 @@ public abstract class MergeTransactionsBaseAction(
         DbContext.RemoveRange(transactions);
         DbContext.RemoveRange(dailyStatsToDelete);
         await DbContext.AddRangeAsync(mergedTransactions);
-        await ContextHelper.SaveChangesAsync();
-        await EnqueueUserRecalculationsAsync(mergedTransactions);
+
+        await _outbox.SaveAndPublishAsync(async () =>
+        {
+            await ContextHelper.SaveChangesAsync();
+            return CreateUserRecalculations(mergedTransactions);
+        });
 
         stopwatch.Stop();
         var result = new MergeResult
@@ -61,14 +68,12 @@ public abstract class MergeTransactionsBaseAction(
             return ProcessMergeInternal(transactions);
     }
 
-    private async Task EnqueueUserRecalculationsAsync(List<Transaction> mergedTransactions)
+    private static List<UserRecalculationPayload> CreateUserRecalculations(List<Transaction> mergedTransactions)
     {
-        var group = mergedTransactions
-            .GroupBy(o => new { o.GuildId, o.UserId })
-            .Select(o => o.First());
-
-        foreach (var user in group)
-            await EnqueueUserForRecalculationAsync(user.GuildId, user.UserId);
+        return mergedTransactions
+            .DistinctBy(o => new { o.GuildId, o.UserId })
+            .Select(o => new UserRecalculationPayload(o.GuildId, o.UserId))
+            .ToList();
     }
 
     private async Task<List<DailyStat>> GetDailyStatsForDeleteAsync(List<Transaction> oldTransactions, List<Transaction> mergedTransactions)

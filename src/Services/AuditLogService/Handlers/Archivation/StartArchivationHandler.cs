@@ -17,12 +17,13 @@ namespace AuditLogService.Handlers.Archivation;
 /// <see cref="ArchivationOptions.ReadPageSize"/>, and the message stays small whatever the archive size.
 /// </summary>
 public partial class StartArchivationHandler(
+    AuditLogServiceContext dbContext,
     IServiceProvider serviceProvider,
     AuditLogRetention _retention,
     AuditLogTelemetryCollector _telemetryCollector,
     SharedFileStorage _sharedStorage,
     IOptions<AppOptions> _options
-) : EventHandlerBaseWithDb<AuditLogServiceContext>(serviceProvider)
+) : EventHandlerBaseWithDb<AuditLogServiceContext>(dbContext, serviceProvider)
 {
     /// <summary>Prefix of the archive files in the shared storage.</summary>
     public const string SharedFilePrefix = "AuditLog";

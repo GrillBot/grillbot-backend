@@ -15,12 +15,13 @@ using Microsoft.Extensions.Options;
 namespace AuditLogService.Handlers;
 
 public class BulkDeleteEventHandler(
+    AuditLogServiceContext dbContext,
     IServiceProvider serviceProvider,
     DataRecalculationManager _dataRecalculation,
     AuditLogRetention _retention,
     AuditLogTelemetryCollector _telemetryCollector,
     IOptions<AppOptions> _options
-) : EventHandlerBaseWithDb<AuditLogServiceContext>(serviceProvider)
+) : EventHandlerBaseWithDb<AuditLogServiceContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(DeleteAuditLogRecordsCommand message, CancellationToken cancellationToken)
     {

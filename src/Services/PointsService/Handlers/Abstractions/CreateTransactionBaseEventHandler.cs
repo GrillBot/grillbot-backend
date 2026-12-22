@@ -6,11 +6,15 @@ using GrillBot.Contracts.Points.Events;
 namespace PointsService.Handlers.Abstractions;
 
 public abstract class CreateTransactionBaseEventHandler<TPayload>(
+    PointsServiceContext dbContext,
     IServiceProvider serviceProvider
-) : BasePointsEvent(serviceProvider) where TPayload : CreateTransactionBasePayload
+) : BasePointsEvent(dbContext, serviceProvider) where TPayload : CreateTransactionBasePayload
 {
     protected async Task<bool> ValidationFailedAsync(TPayload payload, string? channelId, string message, bool suppressAudit = false)
     {
+        // The users and the channel prepared for the transaction must not be stored without it.
+        DbContext.ChangeTracker.Clear();
+
         if (Logger.IsEnabled(LogLevel.Warning))
             Logger.LogWarning("{Message}", message);
 

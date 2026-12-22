@@ -11,10 +11,11 @@ using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 namespace AuditLogService.Handlers;
 
 public class CreateItemsEventHandler(
+    AuditLogServiceContext dbContext,
     IServiceProvider serviceProvider,
     DataRecalculationManager _dataRecalculation,
     RequestProcessorFactory _requestProcessorFactory
-) : EventHandlerBaseWithDb<AuditLogServiceContext>(serviceProvider)
+) : EventHandlerBaseWithDb<AuditLogServiceContext>(dbContext, serviceProvider)
 {
     private readonly CreateItemsMessage _processingInfoBatch = new([]);
 

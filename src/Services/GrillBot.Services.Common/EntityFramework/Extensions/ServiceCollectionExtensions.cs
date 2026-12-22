@@ -1,5 +1,6 @@
 ﻿using GrillBot.Core;
 using GrillBot.Services.Common.EntityFramework.Helpers.Factory;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
@@ -8,8 +9,11 @@ namespace GrillBot.Services.Common.EntityFramework.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    private const string SQL_RESTART_ERROR_CODE = "57P01";
-
+    /// <summary>
+    /// Registers the database of a service. It deliberately has no EnableRetryOnFailure: EF Core then refuses
+    /// the transactions that message handlers and <see cref="MessageOutbox{TDbContext}"/> run in. Message
+    /// handlers are retried by Wolverine instead.
+    /// </summary>
     public static IServiceCollection AddPostgresDatabaseContext<TContext>(
         this IServiceCollection services,
         string connectionString,
@@ -21,11 +25,7 @@ public static class ServiceCollectionExtensions
         {
             b = b.UseNpgsql(
                 connectionString,
-                opt =>
-                {
-                    opt = opt.EnableRetryOnFailure([SQL_RESTART_ERROR_CODE]);
-                    pgBuilder?.Invoke(opt);
-                }
+                opt => pgBuilder?.Invoke(opt)
             );
 
             if (efBuilder is not null)
@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
         });
 
         services.AddScoped<IContextHelperFactory<TContext>, ContextHelperFactory<TContext>>();
+        services.AddScoped<MessageOutbox<TContext>>();
         return services;
     }
 }

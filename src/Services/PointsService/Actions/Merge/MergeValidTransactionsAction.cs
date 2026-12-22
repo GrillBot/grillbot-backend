@@ -1,4 +1,5 @@
 using GrillBot.Core.Managers.Performance;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using Microsoft.Extensions.Options;
 using PointsService.Core.Entity;
 using PointsService.Core.Options;
@@ -10,8 +11,9 @@ public class MergeValidTransactionsAction(
     ICounterManager counterManager,
     PointsServiceContext dbContext,
     IMessageBus publisher,
+    MessageOutbox<PointsServiceContext> outbox,
     IOptions<AppOptions> _options
-) : MergeTransactionsBaseAction(counterManager, dbContext, publisher)
+) : MergeTransactionsBaseAction(counterManager, dbContext, publisher, outbox)
 {
     private DateTime ExpirationDate
         => DateTime.UtcNow.AddMonths(-_options.Value.ExpirationMonths);

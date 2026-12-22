@@ -6,7 +6,7 @@ using GrillBot.Contracts.Emote.Responses;
 using GrillBot.Core.Infrastructure.Actions;
 using GrillBot.Core.Managers.Performance;
 using GrillBot.Services.Common.Infrastructure.Api;
-using Wolverine;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 
 
 namespace EmoteService.Actions.Statistics;
@@ -14,7 +14,7 @@ namespace EmoteService.Actions.Statistics;
 public class MergeStatisticsAction(
     ICounterManager counterManager,
     EmoteServiceContext dbContext,
-    IMessageBus _rabbitPublisher
+    MessageOutbox<EmoteServiceContext> _outbox
 ) : ApiAction<EmoteServiceContext>(counterManager, dbContext)
 {
     public override async Task<ApiResult> ProcessAsync()
@@ -24,16 +24,18 @@ public class MergeStatisticsAction(
         var destinationEmote = Discord.Emote.Parse(GetParameter<string>(2));
 
         var (createdEmotesCount, deletedEmotesCount) = await ProcessMergeAsync(guildId, sourceEmote, destinationEmote);
-        var modifiedRowsCount = await ContextHelper.SaveChangesAsync();
-
         var result = new MergeStatisticsResult
         {
             CreatedEmotesCount = createdEmotesCount,
-            DeletedEmotesCount = deletedEmotesCount,
-            ModifiedEmotesCount = modifiedRowsCount
+            DeletedEmotesCount = deletedEmotesCount
         };
 
-        await NotifyAuditLogServiceAsync(result, sourceEmote, destinationEmote, guildId);
+        await _outbox.SaveAndPublishAsync(async () =>
+        {
+            result.ModifiedEmotesCount = await ContextHelper.SaveChangesAsync();
+            return [CreateAuditLogMessage(result, sourceEmote, destinationEmote, guildId)];
+        });
+
         return ApiResult.Ok(result);
     }
 
@@ -80,7 +82,7 @@ public class MergeStatisticsAction(
         return (createdEmotesCount, deletedEmotesCount);
     }
 
-    private Task NotifyAuditLogServiceAsync(MergeStatisticsResult result, Discord.Emote sourceEmote, Discord.Emote destinationEmote, string guildId)
+    private CreateItemsMessage CreateAuditLogMessage(MergeStatisticsResult result, Discord.Emote sourceEmote, Discord.Emote destinationEmote, string guildId)
     {
         var logRequest = new LogRequest(LogType.Info, DateTime.UtcNow, guildId, CurrentUser.Id, null, null)
         {
@@ -92,7 +94,7 @@ public class MergeStatisticsAction(
             }
         };
 
-        return _rabbitPublisher.PublishAsync(new CreateItemsMessage(logRequest)).AsTask();
+        return new CreateItemsMessage(logRequest);
     }
 
 }

@@ -6,8 +6,9 @@ using GrillBot.Contracts.Rubbergod.Events.Karma;
 namespace RubbergodService.Handlers.Karma;
 
 public class StoreKarmaEventHandler(
+    RubbergodServiceContext dbContext,
     IServiceProvider serviceProvider
-) : EventHandlerBaseWithDb<RubbergodServiceContext>(serviceProvider)
+) : EventHandlerBaseWithDb<RubbergodServiceContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(KarmaBatchPayload message, CancellationToken cancellationToken)
     {

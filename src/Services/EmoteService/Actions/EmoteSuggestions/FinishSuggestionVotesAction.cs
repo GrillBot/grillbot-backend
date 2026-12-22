@@ -1,20 +1,19 @@
 using EmoteService.Core.Entity;
 using EmoteService.Core.Entity.Suggestions;
-using GrillBot.Core.AsyncMessaging.Extensions;
 using GrillBot.Core.Infrastructure.Actions;
 using GrillBot.Core.Managers.Performance;
 using GrillBot.Contracts.Bot.Events.Messages;
 using GrillBot.Contracts.Bot.Events.Messages.Embeds;
 using GrillBot.Services.Common.Infrastructure.Api;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using Microsoft.EntityFrameworkCore;
-using Wolverine;
 
 namespace EmoteService.Actions.EmoteSuggestions;
 
 public class FinishSuggestionVotesAction(
     ICounterManager counterManager,
     EmoteServiceContext dbContext,
-    IMessageBus _rabbitPublisher
+    MessageOutbox<EmoteServiceContext> _outbox
 ) : ApiAction<EmoteServiceContext>(counterManager, dbContext)
 {
     public override async Task<ApiResult> ProcessAsync()
@@ -40,9 +39,11 @@ public class FinishSuggestionVotesAction(
                 messages.Add(message);
         }
 
-        if (messages.Count > 0)
-            await _rabbitPublisher.PublishAllAsync(messages);
-        await ContextHelper.SaveChangesAsync();
+        await _outbox.SaveAndPublishAsync(async () =>
+        {
+            await ContextHelper.SaveChangesAsync();
+            return messages;
+        });
 
         return ApiResult.Ok(suggestions.Count);
     }

@@ -16,6 +16,7 @@
 
     <ItemGroup>
         <PackageReference Include="WolverineFx.RabbitMQ" />
+        <PackageReference Include="WolverineFx.Postgresql" />
         <PackageReference Include="WolverineFx.RuntimeCompilation" />
     </ItemGroup>
 

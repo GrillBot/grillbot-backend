@@ -3,13 +3,12 @@ using GrillBot.Contracts.AuditLog.Events.Recalculation;
 using GrillBot.Contracts.AuditLog.Enums;
 using AuditLogService.Handlers.Recalculation.Actions;
 using AuditLogService.Handlers.Recalculation.Actions.Telemetry;
-using GrillBot.Core.Infrastructure.Auth;
 using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 
 namespace AuditLogService.Handlers.Recalculation;
 
-public class RecalculationHandler(IServiceProvider serviceProvider)
-    : EventHandlerBaseWithDb<AuditLogServiceContext>(serviceProvider)
+public class RecalculationHandler(AuditLogServiceContext dbContext, IServiceProvider serviceProvider)
+    : EventHandlerBaseWithDb<AuditLogServiceContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(RecalculationPayload message, CancellationToken cancellationToken)
     {

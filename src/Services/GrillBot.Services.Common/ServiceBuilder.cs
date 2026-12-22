@@ -1,5 +1,6 @@
 using GrillBot.Core;
 using GrillBot.Core.AsyncMessaging;
+using GrillBot.Core.AsyncMessaging.Options;
 using GrillBot.Core.Configuration;
 
 using GrillBot.Core.HealthCheck;
@@ -7,6 +8,7 @@ using GrillBot.Core.Metrics;
 using GrillBot.Services.Common.Discord;
 using GrillBot.Services.Common.Infrastructure.Api.Filters;
 using GrillBot.Services.Common.Infrastructure.Api.OpenApi.Filters;
+using GrillBot.Services.Common.Infrastructure.AsyncMessaging;
 using GrillBot.Services.Common.Registrators;
 using GrillBot.Services.Common.Telemetry;
 using Microsoft.AspNetCore.Builder;
@@ -102,7 +104,17 @@ public static class ServiceBuilder
         // Registrators
         builder.Services.RegisterActionsFromAssembly(runningAssembly);
         builder.Services.RegisterValidatorsFromAssembly(runningAssembly);
-        builder.UseAsyncMessaging(runningAssembly, configureWolverine, configureWolverineQueue);
+        var isDurable = builder.Configuration.GetValue<bool>($"{AsyncMessagingOptions.SectionName}:{nameof(AsyncMessagingOptions.Durable)}");
+        builder.UseAsyncMessaging(
+            runningAssembly,
+            opts =>
+            {
+                if (isDurable)
+                    opts.UseDatabaseTransactions();
+                configureWolverine?.Invoke(opts);
+            },
+            configureWolverineQueue
+        );
         builder.Services.RegisterCacheFromAssembly(runningAssembly);
 
         // Other services and configurations.

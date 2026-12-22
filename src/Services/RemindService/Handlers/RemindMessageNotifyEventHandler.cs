@@ -6,8 +6,9 @@ using GrillBot.Contracts.Remind.Events;
 namespace RemindService.Handlers;
 
 public class RemindMessageNotifyEventHandler(
+    RemindServiceContext dbContext,
     IServiceProvider serviceProvider
-) : EventHandlerBaseWithDb<RemindServiceContext>(serviceProvider)
+) : EventHandlerBaseWithDb<RemindServiceContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(RemindMessageNotifyPayload message, CancellationToken cancellationToken)
     {

@@ -11,6 +11,7 @@ using System.Reflection;
 using Wolverine;
 using Wolverine.Configuration;
 using Wolverine.ErrorHandling;
+using Wolverine.Postgresql;
 using Wolverine.RabbitMQ;
 
 namespace GrillBot.Core.AsyncMessaging;
@@ -29,6 +30,18 @@ public static class AsyncMessagingExtensions
     /// the Swarm stack (60 s) - past that the container is killed.
     /// </summary>
     public static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(45);
+
+    /// <summary>
+    /// Schema of the inbox and outbox tables. Wolverine creates and updates them itself at startup; they
+    /// are not part of any EF Core migration.
+    /// </summary>
+    public const string DurabilitySchema = "wolverine";
+
+    /// <summary>
+    /// How long a handled message is remembered, so that its second delivery is recognised and skipped.
+    /// It covers a publisher that crashed after sending and sends again once it is back.
+    /// </summary>
+    public static readonly TimeSpan HandledMessageRetention = TimeSpan.FromHours(1);
 
     /// <summary>
     /// Configures Wolverine over RabbitMQ for one application: it can publish every message in
@@ -159,15 +172,27 @@ public static class AsyncMessagingExtensions
         if (options.PrefetchCount is { } prefetchCount)
             listener.PreFetchCount(prefetchCount);
 
-        // One lane keeps Wolverine's default inline mode: one message at a time. More lanes need a mode that
-        // hands messages over to them; this one acknowledges a message only after its handler has finished,
-        // so a crash loses nothing.
-        if (options.Lanes > 1 && !environment.IsDevelopment())
+        var useLanes = options.Lanes > 1 && !environment.IsDevelopment();
+
+        if (options.Durable)
         {
-            listener
-                .ProcessInParallelWithNativeAcks()
-                .PartitionProcessingByGroupId((PartitionSlots)options.Lanes);
+            PersistMessages(opts, configuration);
+
+            // The message is acknowledged once it is stored. A durable listener is parallel by default.
+            listener.UseDurableInbox();
+            if (!useLanes)
+                listener.Sequential();
         }
+        else if (useLanes)
+        {
+            // Without lanes Wolverine's default inline mode stays: one message at a time. Lanes need a mode that
+            // hands messages over to them; this one acknowledges a message only after its handler has finished,
+            // so a crash loses nothing.
+            listener.ProcessInParallelWithNativeAcks();
+        }
+
+        if (useLanes)
+            listener.PartitionProcessingByGroupId((PartitionSlots)options.Lanes);
 
         MessageTopology.ApplyBindings(opts);
 
@@ -184,6 +209,17 @@ public static class AsyncMessagingExtensions
             .RetryWithCooldown(options.RetryCooldowns)
             .Then.MoveToErrorQueue()
             .And(WolverineErrorNotifier.NotifyAsync, "Discord Error Notification");
+    }
+
+    private static void PersistMessages(WolverineOptions opts, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new InvalidOperationException("\"AsyncMessaging:Durable\" needs the application's database, but \"ConnectionStrings:Default\" is empty.");
+
+        opts.PersistMessagesWithPostgresql(connectionString, DurabilitySchema);
+        opts.Policies.UseDurableOutboxOnAllSendingEndpoints();
+        opts.Durability.KeepAfterMessageHandling = HandledMessageRetention;
     }
 
     /// <summary>

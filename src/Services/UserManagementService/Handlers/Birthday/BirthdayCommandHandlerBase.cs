@@ -12,7 +12,7 @@ namespace UserManagementService.Handlers.Birthday;
 /// Shared rules of the birthday commands: only the user themself may change their birth date,
 /// and every change is audited and announced only as a yes/no flag, never as the date.
 /// </summary>
-public abstract class BirthdayCommandHandlerBase(IServiceProvider serviceProvider) : EventHandlerBaseWithDb<UserManagementContext>(serviceProvider)
+public abstract class BirthdayCommandHandlerBase(UserManagementContext dbContext, IServiceProvider serviceProvider) : EventHandlerBaseWithDb<UserManagementContext>(dbContext, serviceProvider)
 {
     /// <summary>
     /// Checks that the command carried a token of the user it changes. Records the attempt otherwise.

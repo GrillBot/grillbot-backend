@@ -52,6 +52,9 @@
         <!-- Since Refit 17, AddRefitClient (reflection-based clients) lives in this package. -->
         <PackageVersion Include="Refit.HttpClientFactory.Reflection" Version="17.1.0" />
         <PackageVersion Include="WolverineFx.RabbitMQ" Version="6.67.0" />
+        <!-- Inbox/outbox in the service's own database. Same version as WolverineFx.RabbitMQ. -->
+        <PackageVersion Include="WolverineFx.Postgresql" Version="6.67.0" />
+        <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.67.0" />
         <!--
           Wolverine emits its handler glue at runtime. Keep this in lockstep with WolverineFx.RabbitMQ.
           Do NOT use JasperFx.RuntimeCompiler 6.x: it targets JasperFx 3 (Wolverine 7).

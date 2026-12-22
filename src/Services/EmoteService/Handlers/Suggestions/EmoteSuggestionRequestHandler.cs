@@ -1,3 +1,4 @@
+using EmoteService.Core.Entity;
 using GrillBot.Contracts.AuditLog.Enums;
 using GrillBot.Contracts.AuditLog.Events.Create;
 using Discord;
@@ -5,7 +6,6 @@ using EmoteService.Core.Entity.Suggestions;
 using EmoteService.Core.Options;
 using GrillBot.Contracts.Emote.Events.Suggestions;
 using GrillBot.Core.AsyncMessaging.Extensions;
-using GrillBot.Core.Infrastructure.Auth;
 using GrillBot.Contracts.Bot.Events.Messages;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -14,9 +14,10 @@ using System.Text.RegularExpressions;
 namespace EmoteService.Handlers.Suggestions;
 
 public partial class EmoteSuggestionRequestHandler(
+    EmoteServiceContext dbContext,
     IServiceProvider serviceProvider,
     IOptions<AppOptions> _options
-) : EmoteSuggestionHandlerBase(serviceProvider)
+) : EmoteSuggestionHandlerBase(dbContext, serviceProvider)
 {
     [GeneratedRegex(@"\w+", RegexOptions.IgnoreCase)]
     private static partial Regex EmoteNameRegex();

@@ -8,8 +8,9 @@ using GrillBot.Contracts.Bot.Events.Messages.Embeds;
 namespace EmoteService.Handlers.Suggestions;
 
 public abstract class EmoteSuggestionHandlerBase(
+    EmoteServiceContext dbContext,
     IServiceProvider serviceProvider
-) : EventHandlerBaseWithDb<EmoteServiceContext>(serviceProvider)
+) : EventHandlerBaseWithDb<EmoteServiceContext>(dbContext, serviceProvider)
 {
     protected static DiscordMessagePayloadData CreateAdminChannelNotification(EmoteSuggestion suggestion, Core.Entity.Guild guild, ulong? suggestionMessageId)
     {

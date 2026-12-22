@@ -6,8 +6,9 @@ using GrillBot.Contracts.Points.Events;
 namespace PointsService.Handlers.Abstractions;
 
 public abstract class BasePointsEvent(
+    PointsServiceContext dbContext,
     IServiceProvider serviceProvider
-) : EventHandlerBaseWithDb<PointsServiceContext>(serviceProvider)
+) : EventHandlerBaseWithDb<PointsServiceContext>(dbContext, serviceProvider)
 {
     protected async Task<User> FindOrCreateUserAsync(string guildId, string userId)
     {

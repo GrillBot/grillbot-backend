@@ -11,10 +11,11 @@ using UnverifyService.Options;
 namespace UnverifyService.Handlers;
 
 public class LogBulkDeleteHandler(
+    UnverifyContext dbContext,
     IServiceProvider serviceProvider,
     UnverifyLogRetention _retention,
     IOptions<AppOptions> _options
-) : EventHandlerBaseWithDb<UnverifyContext>(serviceProvider)
+) : EventHandlerBaseWithDb<UnverifyContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(DeleteUnverifyLogRecordsCommand message, CancellationToken cancellationToken)
     {

@@ -8,9 +8,10 @@ using SearchingService.Options;
 namespace SearchingService.Handlers;
 
 public class CreateSearchItemEventHandler(
+    SearchingServiceContext dbContext,
     IServiceProvider serviceProvider,
     IOptions<AppOptions> _options
-) : EventHandlerBaseWithDb<SearchingServiceContext>(serviceProvider)
+) : EventHandlerBaseWithDb<SearchingServiceContext>(dbContext, serviceProvider)
 {
     public async Task HandleAsync(SearchItemPayload payload, CancellationToken cancellationToken)
     {

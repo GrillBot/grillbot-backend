@@ -16,7 +16,8 @@ var application = await ServiceBuilder.CreateWebAppAsync<AppOptions>(
     {
         var connectionString = configuration.GetConnectionString("Default")!;
 
-        services.AddPostgresDatabaseContext<IdentityContext>(connectionString);
+        // No message handler uses this database, so it can keep the retry after a PostgreSQL restart (57P01).
+        services.AddPostgresDatabaseContext<IdentityContext>(connectionString, pgBuilder: o => o.EnableRetryOnFailure(["57P01"]));
         services.AddStatisticsProvider<DefaultStatisticsProvider<IdentityContext>>();
         services.AddTelemetryInitializer<DefaultDatabaseInitializer<IdentityContext>>();
         services.AddIdentityServer(configuration);
